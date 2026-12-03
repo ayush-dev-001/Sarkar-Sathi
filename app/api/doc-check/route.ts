@@ -3,6 +3,8 @@
 import { NextResponse } from "next/server";
 import { geminiGenerate, textOf } from "@/lib/gemini";
 import { limit, envNum } from "@/lib/ratelimit";
+
+export const maxDuration = 60;
 import { CLASSIFY_PROMPT, CLASSIFY_SCHEMA, verdictFor } from "@/lib/doccheck";
 
 export async function POST(req: Request) {

@@ -47,19 +47,28 @@
 .sv-stage {
   position: relative; border-radius: 26px 0 0 26px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px 20px;
   background:
-    linear-gradient(to bottom, rgba(251, 250, 247, 0) 0%, rgba(251, 250, 247, 0) 45%, var(--panel) 75%),
-    repeating-linear-gradient(-45deg, #f3f0ea 0 14px, #f9f7f3 14px 28px);
+    radial-gradient(110% 75% at 0% 0%, #bfe0d9 0%, rgba(191, 224, 217, 0) 58%),
+    radial-gradient(85% 65% at 100% 6%, #fcd2ab 0%, rgba(252, 210, 171, 0) 56%),
+    radial-gradient(95% 60% at 55% 112%, #f5c9d6 0%, rgba(245, 201, 214, 0) 62%),
+    linear-gradient(160deg, #e8f3ef 0%, #fbf1e6 55%, #fbebee 100%);
   border: 1px solid var(--line); border-right: 0;
+}
+/* fine dot grid, fading out towards the bottom so the controls stay calm */
+.sv-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(rgba(31, 60, 64, 0.11) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 90%);
 }
 /* stage background: slow aurora + floating pixel icons */
 .sv-stage > :not(.sv-bg) { position: relative; z-index: 1; }
 .sv-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.sv-bg .aur { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; animation: sv-aurora 22s ease-in-out infinite alternate; }
-.sv-bg .a1 { width: 46%; height: 52%; left: -8%; top: -10%; background: radial-gradient(circle, rgba(47, 127, 122, 0.45), transparent 70%); }
-.sv-bg .a2 { width: 44%; height: 48%; right: -10%; top: 8%; background: radial-gradient(circle, rgba(227, 155, 91, 0.45), transparent 70%); animation-duration: 27s; animation-delay: -8s; }
-.sv-bg .a3 { width: 50%; height: 44%; left: 20%; bottom: -14%; background: radial-gradient(circle, rgba(196, 118, 142, 0.35), transparent 70%); animation-duration: 31s; animation-delay: -15s; }
+.sv-bg .aur { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.8; animation: sv-aurora 22s ease-in-out infinite alternate; }
+.sv-bg .a1 { width: 46%; height: 52%; left: -8%; top: -10%; background: radial-gradient(circle, rgba(31, 122, 114, 0.5), transparent 70%); }
+.sv-bg .a2 { width: 44%; height: 48%; right: -10%; top: 8%; background: radial-gradient(circle, rgba(240, 150, 70, 0.5), transparent 70%); animation-duration: 27s; animation-delay: -8s; }
+.sv-bg .a3 { width: 50%; height: 44%; left: 20%; bottom: -14%; background: radial-gradient(circle, rgba(214, 112, 146, 0.42), transparent 70%); animation-duration: 31s; animation-delay: -15s; }
 @keyframes sv-aurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6%, 5%) scale(1.12); } 100% { transform: translate(-5%, 3%) scale(0.95); } }
-.sv-bg .fl { position: absolute; opacity: 0.22; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.7); box-shadow: 0 6px 16px rgba(31, 36, 48, 0.08); animation: sv-float 18s ease-in-out infinite; }
+.sv-bg .fl { position: absolute; opacity: 0.38; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.7); box-shadow: 0 6px 16px rgba(31, 36, 48, 0.08); animation: sv-float 18s ease-in-out infinite; }
 .sv-bg .fl svg { width: 100%; height: 100%; }
 @keyframes sv-float { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 33% { transform: translate(10px, -16px) rotate(4deg); } 66% { transform: translate(-8px, 10px) rotate(-2deg); } }
 
@@ -180,6 +189,7 @@
 
 /* tablet / phone: stack */
 @media (max-width: 900px) {
+  .sv-bg .fl { opacity: 0.18; }
   .sv-top { grid-template-columns: 1fr auto; height: auto; padding: 10px 12px; row-gap: 8px; }
   .sv-top-c { display: none; }
   .sv-logo span { display: none; }

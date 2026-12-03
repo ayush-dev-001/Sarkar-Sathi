@@ -1,13 +1,14 @@
 // Shared Gemini caller with model fallback (model names get retired over time) and overload retry.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const MODELS = [process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3-flash-preview", "gemini-2.5-flash-lite"].filter(
+const MODELS = [process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3-flash-preview"].filter(
   (m, i, a) => !!m && a.indexOf(m) === i
 ) as string[];
 const urlFor = (m: string) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
 let workingModel: string | null = null;
 // Thinking settings differ between model families; remember what each model accepted.
-const THINKING: Record<string, Record<string, unknown> | null>[] = [{ t: { thinkingBudget: 0 } }, { t: { thinkingLevel: "low" } }, { t: null }];
+// Gemini 3.x uses thinkingLevel (and rejects thinkingBudget:0 with a bare "invalid argument"); older ones use thinkingBudget.
+const THINKING: Record<string, Record<string, unknown> | null>[] = [{ t: { thinkingLevel: "minimal" } }, { t: { thinkingLevel: "low" } }, { t: { thinkingBudget: 0 } }, { t: null }];
 const acceptedThinking: Record<string, number> = {};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -19,11 +20,16 @@ export async function geminiGenerate(body: Record<string, any>): Promise<GeminiR
   if (!key) return { error: "GEMINI_API_KEY is not set on the server" };
   const tried: string[] = [];
   let lastErr = "";
+  const deadline = Date.now() + 40000; // stay well inside the serverless time limit
 
   for (let round = 0; round < 2; round++) {
-    if (round === 1) await sleep(1200); // every model busy: wait once and retry
+    if (round === 1) {
+      if (Date.now() > deadline - 5000) break;
+      await sleep(1200);
+    } // every model busy: wait once and retry
     const order = workingModel ? [workingModel, ...MODELS.filter((m) => m !== workingModel)] : MODELS;
     for (const m of order) {
+      if (Date.now() > deadline) break;
       const start = acceptedThinking[m] ?? 0;
       for (let v = start; v < THINKING.length; v++) {
         const tc = THINKING[v].t;
@@ -34,7 +40,7 @@ export async function geminiGenerate(body: Record<string, any>): Promise<GeminiR
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body: JSON.stringify({ ...body, generationConfig: gc }),
-            signal: AbortSignal.timeout(20000),
+            signal: AbortSignal.timeout(Math.max(3000, Math.min(20000, deadline - Date.now()))),
           });
         } catch (e) {
           lastErr = `Gemini timeout/network (${m}): ${(e as Error).message}`;
@@ -58,7 +64,7 @@ export async function geminiGenerate(body: Record<string, any>): Promise<GeminiR
         tried.push(`${m}/${v}=${res.status}:${String(msg).slice(0, 90)}`);
         console.error(lastErr);
         if (res.status === 401 || res.status === 403 || /api key/i.test(msg)) return { error: lastErr };
-        if (res.status === 400 && /think/i.test(msg)) continue; // try the next thinking setting on this model
+        if (res.status === 400) continue; // most often an unsupported thinking setting: try the next one on this model
         if (res.status === 503 || res.status === 429 || res.status === 500) {
           if (workingModel === m) workingModel = null;
         }

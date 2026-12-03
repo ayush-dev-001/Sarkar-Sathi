@@ -8,6 +8,8 @@ import specs from "@/lib/tool-specs.json";
 import prompt from "@/lib/agent-prompt.json";
 import { limit, envNum } from "@/lib/ratelimit";
 
+export const maxDuration = 60;
+
 type Msg = { role: "user" | "saathi"; text: string };
 type Part = { text?: string; functionCall?: { name: string; args?: Record<string, unknown> }; functionResponse?: unknown };
 type Content = { role: "user" | "model"; parts: Part[] };
@@ -81,7 +83,8 @@ export async function POST(req: Request) {
         if (name === "build_checklist") cards.push({ type: "checklist", data: result });
         if (name === "find_nearest_centre" && result?.centres?.length) cards.push({ type: "centres", data: result });
       }
-      responses.push({ functionResponse: { name, response: { result } } });
+      const id = (c.functionCall as { id?: string }).id;
+      responses.push({ functionResponse: { ...(id ? { id } : {}), name, response: { result } } as Part["functionResponse"] });
     }
     contents.push({ role: "user", parts: responses });
   }
