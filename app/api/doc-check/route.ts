@@ -14,7 +14,10 @@ export async function POST(req: Request) {
     contents: [{ role: "user", parts: [{ inlineData: { mimeType: m[1], data: m[2] } }, { text: CLASSIFY_PROMPT }] }],
     generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: CLASSIFY_SCHEMA },
   });
-  if (r.error) return NextResponse.json({ error: r.error }, { status: 502 });
+  if (r.error) {
+    console.error("doc-check:", r.error);
+    return NextResponse.json({ error: "busy", debug: r.error.slice(0, 600) }, { status: 502 });
+  }
 
   let parsed: { doc_type?: string; readable?: boolean; exact_dob_visible?: boolean | null } = {};
   try {

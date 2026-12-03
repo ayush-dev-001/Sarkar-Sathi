@@ -18,10 +18,10 @@ const LANG_RULE: Record<string, string> = {
   te: "Telugu. Write in Telugu script (simple everyday Telugu; words like passport/CSC can stay in English).",
 };
 
-const functionDeclarations = specs.tools.map((t) => ({
+export const functionDeclarations = specs.tools.map((t) => ({
   name: t.name,
   description: t.description,
-  parameters: { type: "object", properties: t.parameters, required: t.required },
+  parameters: { type: "object", properties: t.parameters, ...(t.required?.length ? { required: t.required } : {}) },
 }));
 
 const CARD_RULE =
@@ -52,7 +52,10 @@ export async function POST(req: Request) {
       tools: [{ functionDeclarations }],
       generationConfig: { temperature: 0.3 },
     });
-    if (r.error) return NextResponse.json({ error: r.error }, { status: 502 });
+    if (r.error) {
+      console.error("chat:", r.error);
+      return NextResponse.json({ error: "busy", debug: r.error.slice(0, 600) }, { status: 502 });
+    }
     const content: Content | undefined = r.data?.candidates?.[0]?.content;
     if (!content?.parts?.length) break;
     contents.push({ role: "model", parts: content.parts });

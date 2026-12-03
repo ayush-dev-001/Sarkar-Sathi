@@ -12,7 +12,7 @@ import { loadProfile, saveProfile, type Profile } from "../profile";
 import "./saathi.css";
 
 type Card = { type: "checklist" | "centres" | "doc"; data: any };
-type Msg = { role: "user" | "saathi"; text: string; via?: "voice" | "text"; error?: boolean; card?: Card; img?: string };
+type Msg = { role: "user" | "saathi"; text: string; via?: "voice" | "text"; error?: boolean; card?: Card; img?: string; retry?: string };
 
 // floating pixel icons in the stage background: [icon, left %, top %, size px, duration s, delay s]
 const FLOAT: [string, number, number, number, number, number][] = [
@@ -170,7 +170,7 @@ function SaathiInner() {
   }
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, isRetry = false) => {
       const q = text.trim();
       if (!q || busy) return;
       setInput("");
@@ -184,7 +184,9 @@ function SaathiInner() {
         }
         return;
       }
-      const next: Msg[] = [...msgs.filter((m) => !m.error), { role: "user", text: q, via: "text" }];
+      let base = msgs.filter((m) => !m.error);
+      if (isRetry && base.length && base[base.length - 1].role === "user" && base[base.length - 1].text === q) base = base.slice(0, -1);
+      const next: Msg[] = [...base, { role: "user", text: q, via: "text" }];
       setMsgs(next);
       setBusy(true);
       try {
@@ -198,9 +200,13 @@ function SaathiInner() {
           const cards: Msg[] = (Array.isArray(data.cards) ? data.cards : []).map((cd: Card) => ({ role: "saathi", text: "", via: "text", card: cd }));
           setMsgs((m) => [...m, { role: "saathi", text: String(data.reply), via: "text" }, ...cards]);
         }
-        else setMsgs((m) => [...m, { role: "saathi", text: `${t.chatFail}${data?.error ? ` (${data.error})` : res.status ? ` (server ${res.status})` : ""}`, via: "text", error: true }]);
+        else {
+          if (data?.debug) console.warn("chat error:", data.debug);
+          setMsgs((m) => [...m, { role: "saathi", text: t.busyRetry, via: "text", error: true, retry: q }]);
+        }
       } catch (e) {
-        setMsgs((m) => [...m, { role: "saathi", text: `${t.chatFail} (${(e as Error).message})`, via: "text", error: true }]);
+        console.warn("chat error:", e);
+        setMsgs((m) => [...m, { role: "saathi", text: t.busyRetry, via: "text", error: true, retry: q }]);
       } finally {
         setBusy(false);
       }
@@ -229,7 +235,7 @@ function SaathiInner() {
       const res = await fetch("/api/doc-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: dataUrl }) });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.verdict) setMsgs((m) => [...m, { role: "saathi", text: "", via: "text", card: { type: "doc", data: data.verdict } }]);
-      else setMsgs((m) => [...m, { role: "saathi", text: `${c.docFail}${data?.error ? ` (${data.error})` : ""}`, via: "text", error: true }]);
+      else setMsgs((m) => [...m, { role: "saathi", text: `${c.docFail}. ${t.busyRetry}`, via: "text", error: true }]);
     } catch (e) {
       setMsgs((m) => [...m, { role: "saathi", text: `${c.docFail} (${(e as Error).message})`, via: "text", error: true }]);
     } finally {
@@ -335,7 +341,14 @@ function SaathiInner() {
                   {m.card ? (
                     m.card.type === "checklist" ? <ChecklistCard data={m.card.data} lang={lang} /> : m.card.type === "centres" ? <CentresCard data={m.card.data} lang={lang} /> : <DocCard data={m.card.data} lang={lang} />
                   ) : (
-                    <p>{m.text}</p>
+                    <p>
+                      {m.text}
+                      {m.retry && (
+                        <button className="sv-retry" onClick={() => send(m.retry!, true)} disabled={busy}>
+                          ↻ {t.retry}
+                        </button>
+                      )}
+                    </p>
                   )}
                 </div>
               ) : (

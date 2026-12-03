@@ -268,3 +268,4 @@
   .sv-main { overflow: hidden; }
   .sv-chat { overflow: hidden; }
 }
+.sv .sv-retry { display: inline-block; margin-left: 8px; font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid #ddd6c8; background: #fff; cursor: pointer; }

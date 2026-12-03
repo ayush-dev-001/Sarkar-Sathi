@@ -201,7 +201,7 @@ export const SAATHI: Record<Lang, Record<string, string>> = {
     chips: "मुझे पासपोर्ट बनवाना है|मेरी योजनाएँ दिखाओ|क्या मैं पीएम-किसान के लिए योग्य हूँ?",
     call: "मुझे कॉल करो", callOk: "कॉल आ रहा है! फ़ोन उठाइए।", callSoon: "कॉल अभी सेट नहीं है।", callTrial: "डेमो में कॉल सिर्फ़ टीम के 3 रजिस्टर्ड नंबरों पर जाती है (ट्रायल अकाउंट)। आप यहीं माइक दबाकर बोल सकते हैं, बिल्कुल वैसा ही अनुभव।", noPhone: "कॉल के लिए पहले लॉगिन में फ़ोन नंबर डालिए।",
     you: "आप", saathi: "साथी", profile: "आपकी जानकारी", change: "बदलें", micDenied: "माइक की अनुमति नहीं मिली। ब्राउज़र में माइक allow कीजिए, या लिखकर पूछिए.",
-    voiceFail: "आवाज़ वाली बातचीत शुरू नहीं हो पाई", typing: "साथी लिख रहा है…", chatFail: "जवाब नहीं आ पाया",
+    voiceFail: "आवाज़ वाली बातचीत शुरू नहीं हो पाई", typing: "साथी लिख रहा है…", busyRetry: "साथी अभी थोड़ा व्यस्त है। कुछ सेकंड बाद दोबारा भेजिए।", retry: "दोबारा भेजें", chatFail: "जवाब नहीं आ पाया",
   },
   en: {
     hello: "Namaste{n}! I am your Sarkari Saathi. Passport, Ayushman card or PM-Kisan, what do you need help with? Tap the mic button and speak, or type.",
@@ -210,7 +210,7 @@ export const SAATHI: Record<Lang, Record<string, string>> = {
     chips: "I want to get a passport|Show my schemes|Am I eligible for PM-Kisan?",
     call: "Call me", callOk: "Calling you now! Pick up your phone.", callSoon: "Calling is not set up yet.", callTrial: "In this demo, calls go only to our team's 3 registered numbers (telecom trial account). Tap the mic here for the same voice experience.", noPhone: "Add your phone number at login to get a call.",
     you: "You", saathi: "Saathi", profile: "Your details", change: "Change", micDenied: "Microphone permission was denied. Allow the mic in your browser, or type instead.",
-    voiceFail: "Couldn't start the voice conversation", typing: "Saathi is typing…", chatFail: "Couldn't get a reply",
+    voiceFail: "Couldn't start the voice conversation", typing: "Saathi is typing…", chatFail: "Couldn't get a reply", busyRetry: "Saathi is a little busy right now. Please try again in a few seconds.", retry: "Try again",
   },
   te: {
     hello: "నమస్కారం{n}! నేను మీ సర్కారీ సాథీని. పాస్‌పోర్ట్, ఆయుష్మాన్ కార్డ్ లేదా పీఎం-కిసాన్, దేనిలో సహాయం కావాలి? మైక్ బటన్ నొక్కి మాట్లాడండి, లేదా రాయండి.",
@@ -219,7 +219,7 @@ export const SAATHI: Record<Lang, Record<string, string>> = {
     chips: "నాకు పాస్‌పోర్ట్ కావాలి|నా పథకాలు చూపించు|నేను పీఎం-కిసాన్‌కు అర్హుడినా?",
     call: "నాకు కాల్ చేయండి", callOk: "కాల్ వస్తోంది! ఫోన్ ఎత్తండి.", callSoon: "కాల్ ఇంకా సెట్ కాలేదు.", callTrial: "డెమోలో కాల్ మా టీమ్ 3 నమోదిత నంబర్లకు మాత్రమే వెళ్తుంది (ట్రయల్ ఖాతా). అదే అనుభవం కోసం ఇక్కడ మైక్ నొక్కండి.", noPhone: "కాల్ కోసం ముందుగా లాగిన్‌లో ఫోన్ నంబర్ ఇవ్వండి.",
     you: "మీరు", saathi: "సాథీ", profile: "మీ వివరాలు", change: "మార్చండి", micDenied: "మైక్ అనుమతి లభించలేదు. బ్రౌజర్‌లో మైక్ allow చేయండి, లేదా రాసి అడగండి.",
-    voiceFail: "వాయిస్ సంభాషణ ప్రారంభం కాలేదు", typing: "సాథీ రాస్తోంది…", chatFail: "సమాధానం రాలేదు",
+    voiceFail: "వాయిస్ సంభాషణ ప్రారంభం కాలేదు", typing: "సాథీ రాస్తోంది…", busyRetry: "సాథీ ఇప్పుడు కొంచెం బిజీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్లీ పంపండి.", retry: "మళ్లీ పంపండి", chatFail: "సమాధానం రాలేదు",
   },
 };
 

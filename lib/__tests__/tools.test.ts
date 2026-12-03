@@ -72,7 +72,7 @@ test("all topics return without throwing", () => {
   for (const s of ["passport", "ayushman", "pm_kisan"]) for (const t of ["overview","fees","documents","steps","timelines","police_verification","ekyc","status_check","common_problems","dalal_warning","helpline"]) getServiceInfo({ service_id: s, topic: t });
 });
 test("bad input is a tool error, not a crash", () => {
-  assert.ok((runTool("check_eligibility", { service_id: "xyz" }) as any).error);
+  assert.equal((runTool("check_eligibility", { service_id: "xyz" }) as any).result, "not_supported");
   assert.ok((runTool("nope", {}) as any).error);
 });
 test("nearest centre: passport also suggests a CSC for form help with fee rule", () => {
@@ -80,4 +80,31 @@ test("nearest centre: passport also suggests a CSC for form help with fee rule",
   assert.equal(r.csc_for_form_help.length, 2);
   assert.equal(r.csc_for_form_help[0].pincode, "144411");
   assert.ok(r.csc_fee_rule.includes("sarkari fee nahi"));
+});
+
+/* ---- edge cases found while red-teaming ---- */
+
+test("Punjab in Hindi / Gurmukhi counts as Punjab", () => {
+  for (const st of ["पंजाब", "ਪੰਜਾਬ", "Panjab"]) assert.equal((runTool("check_eligibility", { service_id: "ayushman", age: 40, state: st }) as any).result, "yes");
+});
+test("nonsense ages are rejected, '35 saal' is accepted", () => {
+  for (const age of [-5, 150, "twenty", "abc"]) assert.equal((runTool("check_eligibility", { service_id: "passport", is_indian_citizen: true, age }) as any).result, "need_more_info");
+  assert.equal((runTool("check_eligibility", { service_id: "passport", is_indian_citizen: true, age: "35 saal" }) as any).result, "yes");
+});
+test("string booleans work (income tax payer is excluded)", () => {
+  assert.equal((runTool("check_eligibility", { service_id: "pm_kisan", owns_cultivable_land_in_own_name: "haan", family_paid_income_tax_last_year: "true" }) as any).result, "no");
+});
+test("numeric pincode works", () => {
+  assert.ok((runTool("find_nearest_centre", { service_id: "passport", pincode: 144401 }) as any).centres.length > 0);
+});
+test("cities outside our data get no centres (never Jalandhar for Hyderabad)", () => {
+  for (const q of [{ city: "Hyderabad" }, { pincode: "500032" }, { city: "Delhi" }]) {
+    const r: any = runTool("find_nearest_centre", { service_id: "passport", ...q });
+    assert.equal(r.result, "area_not_covered");
+    assert.equal(r.centres.length, 0);
+  }
+});
+test("unsupported scheme is refused clearly; aliases work", () => {
+  assert.equal((runTool("check_eligibility", { service_id: "ration_card" }) as any).result, "not_supported");
+  assert.equal((runTool("build_checklist", { service_id: "PM Kisan" }) as any).service_id, "pm_kisan");
 });

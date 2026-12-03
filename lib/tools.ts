@@ -31,7 +31,7 @@ const ASK: Record<string, Omit<Ask, "field">> = {
 };
 const ask = (field: string): Ask => ({ field, ...ASK[field] });
 const has = (a: Args, k: string) => a[k] !== undefined && a[k] !== null && a[k] !== "";
-const isPunjab = (s?: string) => !!s && /punjab/i.test(s);
+const isPunjab = (s?: string) => !!s && /punjab|panjab|पंजाब|ਪੰਜਾਬ|పంజాబ్|^\s*pb\s*$/i.test(String(s));
 
 function svc(id: string): any {
   const s = SVC[id as ServiceId];
@@ -137,7 +137,7 @@ export function checkEligibility(a: Args) {
   };
   for (const [field, exId] of Object.entries(exMap)) {
     if (a[field] === true) {
-      const c = ex.find((e) => e.id === exId);
+      const c = ex.find((e) => e.id === exId) || ex[0];
       return {
         service_id: id,
         result: "no",
@@ -264,8 +264,10 @@ function closeness(pin: string | null | undefined, target?: string): number {
 export function findNearestCentre(a: Args) {
   const id = a.service_id as ServiceId;
   svc(id);
-  const pin = typeof a.pincode === "string" ? a.pincode.replace(/\D/g, "").slice(0, 6) : undefined;
-  const city = typeof a.city === "string" ? a.city.toLowerCase() : undefined;
+  const pin = a.pincode !== undefined && a.pincode !== null ? String(a.pincode).replace(/\D/g, "").slice(0, 6) || undefined : undefined;
+  const CITY_ALIASES: Record<string, string> = { "जालंधर": "jalandhar", "ਜਲੰਧਰ": "jalandhar", jullundur: "jalandhar", "फगवाड़ा": "phagwara", "फगवारा": "phagwara", "ਫਗਵਾੜਾ": "phagwara", "होशियारपुर": "hoshiarpur", "ਹੁਸ਼ਿਆਰਪੁਰ": "hoshiarpur", lpu: "phagwara" };
+  const rawCity = typeof a.city === "string" ? a.city.trim().toLowerCase() : undefined;
+  const city = rawCity ? CITY_ALIASES[rawCity] || rawCity : undefined;
   if (!pin && !city) return { result: "need_more_info", missing: [{ field: "pincode", ask_hi: "Aapka pincode kya hai?", ask_en: "What is your pincode?" }] };
 
   const score = (c: any) => closeness(c.pincode, pin) * 10 + (city && String(c.city || c.address || "").toLowerCase().includes(city) ? 15 : 0);
@@ -301,12 +303,23 @@ export function findNearestCentre(a: Args) {
   }
   const ranked = list.map((c) => ({ c, s: score(c) })).sort((x, y) => y.s - x.s);
   const top = ranked.slice(0, 3).map((r) => r.c);
-  const covered = ranked[0]?.s > 0 || (pin && /^144/.test(pin));
+  const inArea = (pin && /^14[4-6]/.test(pin)) || (city && /jalandhar|phagwara|hoshiarpur|kapurthala|nakodar|banga|goraya/.test(city));
+  if (!inArea)
+    return {
+      result: "area_not_covered",
+      centres: [],
+      say: "Abhi Saathi ke paas sirf Jalandhar / Phagwara (Punjab) ke centres ka data hai. Doosre shehar ke liye official locator dekhein. Andaaze se koi centre ya address mat batana.",
+      locators:
+        id === "passport"
+          ? ["https://www.passportindia.gov.in (Locate Passport Seva Kendra)", "Helpline 1800-258-1800"]
+          : ["https://locator.csccloud.in (nearest CSC)", "CSC helpdesk 14599"],
+      note,
+    };
   return {
     centres: top,
     ...extra,
     note,
-    coverage: covered ? "Phagwara / Jalandhar" : "Abhi sirf Phagwara aur Jalandhar ka data hai. Doosre shehar ke liye locator.csccloud.in ya helpline 14599 (CSC) batayein.",
+    coverage: "Phagwara / Jalandhar",
     verify: "Unverified ('third_party') centre ho toh user ko pehle phone karke confirm karne ko kahein.",
     helpline: id === "passport" ? S.passport.helpline.number : "CSC helpdesk 14599, Punjab Sewa Kendra 1100",
   };
@@ -324,7 +337,7 @@ function passportFee(a: Args) {
   if (lost) cat = minor ? "Minor lost/damaged" : `Adult lost/damaged, ${pages} pages`;
   else cat = minor ? "Minor (<18) fresh/reissue, 36 pages" : `Adult (18+) fresh/reissue, ${pages} pages`;
   const row = table.find((r) => r.category === cat);
-  return { category: cat, amount_inr: a.tatkaal ? row?.tatkaal : row?.normal, mode: a.tatkaal ? "Tatkaal (total, not add-on)" : "Normal", status: S.passport.fees.status, confirm: S.passport.fees.fee_calculator_url };
+  return { category: cat, ...(has(a, "age") ? {} : { assumed: "Umar nahi batayi, isliye adult fee dikhayi. Bachche (18 se kam) ki fee kam hai." }), ...(minor && pages === 60 ? { note: "Minor ke liye 60 page ka option nahi; 36 page ki fee." } : {}), amount_inr: a.tatkaal ? row?.tatkaal : row?.normal, mode: a.tatkaal ? "Tatkaal (total, not add-on)" : "Normal", status: S.passport.fees.status, confirm: S.passport.fees.fee_calculator_url };
 }
 
 export function buildChecklist(a: Args) {
@@ -370,6 +383,42 @@ export function buildChecklist(a: Args) {
   };
 }
 
+/* ---------------- input normalisation ---------------- */
+
+const SERVICE_ALIASES: Record<string, ServiceId> = {
+  passport: "passport", passports: "passport",
+  ayushman: "ayushman", ayushman_bharat: "ayushman", ayushman_card: "ayushman", pmjay: "ayushman", pm_jay: "ayushman", mmsy: "ayushman",
+  pm_kisan: "pm_kisan", pmkisan: "pm_kisan", kisan: "pm_kisan", pm_kisan_samman_nidhi: "pm_kisan",
+};
+const TRUE = /^(true|yes|y|haan|haa|ha|han|ji|ji haan|avunu|1)$/i;
+const FALSE = /^(false|no|n|nahi|nahin|na|kaadu|ledu|0)$/i;
+
+export function normaliseArgs(a: Args): Args {
+  const o: Args = { ...a };
+  for (const [k, v] of Object.entries(o)) {
+    if (typeof v === "string") {
+      const t = v.trim();
+      if (k !== "state" && k !== "city" && k !== "pincode" && k !== "service_id" && k !== "topic") {
+        if (TRUE.test(t)) o[k] = true;
+        else if (FALSE.test(t)) o[k] = false;
+      }
+    }
+  }
+  if (o.service_id !== undefined) {
+    const key = String(o.service_id).toLowerCase().trim().replace(/[\s-]+/g, "_");
+    o.service_id = SERVICE_ALIASES[key] || key;
+  }
+  if (o.pincode !== undefined && o.pincode !== null) o.pincode = String(o.pincode);
+  if (o.pages !== undefined) o.pages = Number(o.pages);
+  if (o.age !== undefined && o.age !== null && o.age !== "") {
+    const n = typeof o.age === "number" ? o.age : Number(String(o.age).replace(/[^\d.]/g, ""));
+    o.age = Number.isFinite(n) && n >= 0 && n <= 120 && String(o.age).replace(/[^\d]/g, "") !== "" ? Math.floor(n) : "__invalid__";
+  }
+  return o;
+}
+
+const SUPPORTED = ["passport", "ayushman", "pm_kisan"];
+
 /* ---------------- dispatcher ---------------- */
 
 export const TOOLS: Record<string, (a: Args) => unknown> = {
@@ -383,8 +432,20 @@ export const TOOLS: Record<string, (a: Args) => unknown> = {
 export function runTool(name: string, args: Args): unknown {
   const fn = TOOLS[name];
   if (!fn) return { error: `Unknown tool ${name}` };
+  const a = normaliseArgs(args || {});
+  if (a.age === "__invalid__")
+    return { result: "need_more_info", missing: [{ field: "age", ask_hi: "Umar samajh nahi aayi. Saalon mein umar batayiye, jaise 35.", ask_en: "I didn't get the age. Please say it in years, e.g. 35." }] };
+  if (name !== "find_schemes" && a.service_id !== undefined && !SUPPORTED.includes(a.service_id))
+    return {
+      result: "not_supported",
+      asked_for: args.service_id,
+      supported: ["Passport", "Ayushman Bharat / Punjab MMSY", "PM-Kisan"],
+      say: "Abhi Saathi sirf Passport, Ayushman card aur PM-Kisan mein poori madad karta hai. Doosri yojana ke liye apna nazdeeki CSC ya helpline 14599, ya myscheme.gov.in dekhein. Andaaze se fees ya niyam mat batana.",
+    };
+  if (name !== "find_schemes" && a.service_id === undefined)
+    return { result: "need_more_info", missing: [{ field: "service_id", ask_hi: "Kis kaam ke liye: passport, Ayushman card ya PM-Kisan?", ask_en: "Which service: passport, Ayushman card or PM-Kisan?" }] };
   try {
-    return fn(args || {});
+    return fn(a);
   } catch (e) {
     return { error: (e as Error).message };
   }
