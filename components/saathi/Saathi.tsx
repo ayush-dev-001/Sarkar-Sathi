@@ -4,12 +4,19 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Logo } from "../Logo";
+import { pixelSvg } from "../pixel-icons";
 import LangSwitch from "../LangSwitch";
 import { SAATHI, LANG_NAME_FOR_AGENT, useLang, type Lang } from "../i18n";
 import { loadProfile, saveProfile, type Profile } from "../profile";
 import "./saathi.css";
 
 type Msg = { role: "user" | "saathi"; text: string; via?: "voice" | "text"; error?: boolean };
+
+// floating pixel icons in the stage background: [icon, left %, top %, size px, duration s, delay s]
+const FLOAT: [string, number, number, number, number, number][] = [
+  ["passport", 8, 14, 38, 16, 0], ["wheat", 84, 10, 34, 19, -4], ["hospital", 12, 70, 36, 21, -9],
+  ["rupee", 86, 62, 34, 17, -2], ["house", 70, 84, 30, 23, -12], ["document", 26, 88, 28, 20, -6], ["phone", 52, 6, 28, 18, -10],
+];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -98,6 +105,7 @@ function SaathiInner() {
       }
       smooth += (Math.min(1, v * 1.8) - smooth) * 0.25;
       orbRef.current?.style.setProperty("--lv", smooth.toFixed(3));
+      orbRef.current?.parentElement?.style.setProperty("--lv", smooth.toFixed(3));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -234,11 +242,25 @@ function SaathiInner() {
 
       <main className="sv-main">
         <section className="sv-stage" aria-label="Voice">
+          <div className="sv-bg" aria-hidden="true">
+            <span className="aur a1" />
+            <span className="aur a2" />
+            <span className="aur a3" />
+            {FLOAT.map(([ic, x, y, sz, dur, del]) => (
+              <span key={ic} className="fl" style={{ left: `${x}%`, top: `${y}%`, width: sz, height: sz, animationDuration: `${dur}s`, animationDelay: `${del}s` }} dangerouslySetInnerHTML={{ __html: pixelSvg(ic) }} />
+            ))}
+          </div>
           <div className="sv-orb-wrap">
+            <span className="sv-ring r1" aria-hidden="true" />
+            <span className="sv-ring r2" aria-hidden="true" />
+            <span className="sv-ring r3" aria-hidden="true" />
+            <span className="sv-halo" aria-hidden="true" />
             <div className="sv-orb" ref={orbRef}>
               <span className="o1" />
               <span className="o2" />
               <span className="o3" />
+              <span className="o4" />
+              <span className="shine" />
               <span className="grain" />
             </div>
             <button
