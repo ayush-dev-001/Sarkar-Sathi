@@ -221,7 +221,7 @@
 @media (max-width: 560px) { .ld .ld-lang button { padding: 6px 7px; font-size: 12px; } .ld .nav .btn-dark { font-size: 13px; padding: 0 12px; } .ld .nav .btn-dark .arrow { display: none; } }
 
 /* card illustration (public/cards/<id>.webp); the pixel icon stays as fallback */
-.ld .card { overflow: hidden; position: relative; }
+.ld .card { overflow: hidden; } /* stays position:absolute (set above) */
 .ld .card .cimg { position: absolute; inset: 0 0 34% 0; background: center / cover no-repeat; display: none; }
 .ld .card.has-img .cimg { display: block; }
 .ld .card.has-img .cimg::after { content: ""; position: absolute; inset: 60% 0 0; background: linear-gradient(to bottom, transparent, var(--card-bg, transparent)); }
