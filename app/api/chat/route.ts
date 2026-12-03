@@ -6,7 +6,7 @@ import specs from "@/lib/tool-specs.json";
 import prompt from "@/lib/agent-prompt.json";
 
 // Try the configured model first, then newer/older Flash models (names get deprecated over time).
-const MODELS = [process.env.GEMINI_MODEL, "gemini-3.5-flash", "gemini-3-flash", "gemini-flash-latest", "gemini-2.5-flash"].filter(Boolean) as string[];
+const MODELS = [process.env.GEMINI_MODEL, "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3-flash-preview"].filter(Boolean) as string[];
 const urlFor = (m: string) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
 let workingModel: string | null = null;
 const LANG_RULE: Record<string, string> = {
@@ -53,6 +53,7 @@ export async function POST(req: Request) {
   async function gemini(): Promise<{ data?: any; error?: string }> {
     const order = workingModel ? [workingModel, ...MODELS.filter((m) => m !== workingModel)] : MODELS;
     let lastErr = "";
+    const tried: string[] = [];
     for (const m of order) {
       for (const thinkingOff of [true, false]) {
         const res = await fetch(urlFor(m), { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key! }, body: reqBody(thinkingOff) });
@@ -64,13 +65,14 @@ export async function POST(req: Request) {
         let msg = detail.slice(0, 200);
         try { msg = JSON.parse(detail)?.error?.message || msg; } catch { /* keep text */ }
         lastErr = `Gemini ${res.status} (${m}): ${msg}`;
+        tried.push(`${m}=${res.status}`);
         console.error(lastErr);
         if (res.status === 401 || res.status === 403 || res.status === 429 || /api key/i.test(msg)) return { error: lastErr }; // key / quota problem: other models won't help
         if (res.status === 400 && /thinking/i.test(msg) && thinkingOff) continue; // retry same model without thinkingConfig
         break; // try the next model
       }
     }
-    return { error: lastErr || "Gemini: no model available" };
+    return { error: `${lastErr || "Gemini: no model available"} [tried: ${tried.join(", ")}]` };
   }
 
   for (let step = 0; step < 6; step++) {
