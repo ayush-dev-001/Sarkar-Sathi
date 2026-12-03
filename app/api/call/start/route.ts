@@ -31,7 +31,11 @@ export async function POST(req: Request) {
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     console.error("ElevenLabs outbound call failed", res.status, detail.slice(0, 500));
-    return NextResponse.json({ error: "Call shuru nahi ho payi." }, { status: 502 });
+    // Short, non-secret reason so the demo screen shows what went wrong.
+    let reason = "";
+    try { const j = JSON.parse(detail); reason = j?.detail?.message || j?.detail?.status || j?.message || (typeof j?.detail === "string" ? j.detail : ""); } catch { reason = detail.slice(0, 120); }
+    const hint = res.status === 404 ? " (ELEVENLABS_PHONE_NUMBER_ID ya AGENT_ID galat/purani hai?)" : res.status === 401 ? " (ELEVENLABS_API_KEY galat hai?)" : "";
+    return NextResponse.json({ error: `Call shuru nahi ho payi: ElevenLabs ${res.status}${reason ? " - " + String(reason).slice(0, 160) : ""}${hint}` }, { status: 502 });
   }
   lastCall.set(digits, now);
   callsToday++;

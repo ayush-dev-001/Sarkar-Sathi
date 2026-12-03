@@ -1,5 +1,5 @@
 // Demo profile, stored only in the browser (no auth, no server).
-export type Profile = { name: string; phone: string; lang: "hi" | "en"; state: string };
+export type Profile = { name: string; phone: string; lang: "hi" | "en" | "te"; state: string };
 
 const KEY = "ss_profile";
 

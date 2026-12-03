@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { startLanding } from "./engine";
 import { Logo } from "../Logo";
+import LangSwitch from "../LangSwitch";
+import { LANDING, useLang, type Lang, type MItem } from "../i18n";
 import "./landing.css";
 
 function Arrow() {
@@ -14,32 +16,77 @@ function Arrow() {
   );
 }
 
-export default function Landing() {
+const SPARK = "M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z";
+
+function Words({ list, cls }: { list: [string, string][]; cls: string }) {
+  return (
+    <>
+      {list.map(([t, g], i) =>
+        t === "__chip" ? (
+          <span key={i}>
+            <span className={`${cls} chip`} aria-hidden="true"><span className="chip-in" /></span>{" "}
+          </span>
+        ) : (
+          <span key={i}>
+            <span className={`${cls}${g ? " g" : ""}`}>{t}</span>{" "}
+          </span>
+        )
+      )}
+    </>
+  );
+}
+
+function ManifestoItem({ it }: { it: MItem }) {
+  switch (it.k) {
+    case "w":
+    case "g":
+      return <span className={`mw${it.k === "g" ? " g" : ""}`}>{it.t}</span>;
+    case "lbl":
+      return <span className={`ms lbl${it.small ? " sm" : ""}${it.dot ? " dot" : ""}`} data-rot={it.rot} style={{ background: it.bg }}>{it.t}</span>;
+    case "stack":
+      return (
+        <div className="mstack">
+          <span className="ms lbl dot" data-rot={it.a.rot} style={{ background: it.a.bg }}>{it.a.t}</span>
+          <span className="ms lbl sm" data-rot={it.b.rot} style={{ background: it.b.bg }}>{it.b.t}</span>
+        </div>
+      );
+    case "tile":
+      return <span className={`ms tile${it.big ? " big" : ""}`} data-rot={it.rot} data-icon={it.icon} style={{ background: it.bg }} />;
+    case "spark":
+      return <span className={`ms spark${it.small ? " sm" : ""}`} data-rot="0"><svg viewBox="0 0 20 20"><path d={SPARK} fill="#F4E3D3" /></svg></span>;
+  }
+}
+
+function LandingInner({ lang, setLang, skipIntro }: { lang: Lang; setLang: (l: Lang) => void; skipIntro: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => (ref.current ? startLanding(ref.current) : undefined), []);
+  const T = LANDING[lang];
+  useEffect(() => (ref.current ? startLanding(ref.current, { skipIntro }) : undefined), [skipIntro]);
 
   return (
-    <div className="ld" ref={ref}>
+    <div className="ld" ref={ref} lang={lang}>
       <nav className="nav">
         <a href="#" className="logo" data-intro="logo" data-jump="top" aria-label="Sarkari Saathi home">
           <Logo />
         </a>
         <div className="links">
-          <a href="#" className="cur" data-intro="link" data-i="0" data-jump="top">Home</a>
-          <a href="#" data-intro="link" data-i="1" data-jump="0.2">Kaise kaam karta hai</a>
-          <a href="#" data-intro="link" data-i="2" data-jump="0.45">Schemes</a>
-          <a href="#" data-intro="link" data-i="3" data-jump="0.8">Phone call</a>
-          <a href="#" data-intro="link" data-i="4" data-jump="manifesto">Kyun Saathi</a>
+          <a href="#" className="cur" data-intro="link" data-i="0" data-jump="top">{T.nav[0]}</a>
+          <a href="#" data-intro="link" data-i="1" data-jump="0.2">{T.nav[1]}</a>
+          <a href="#" data-intro="link" data-i="2" data-jump="0.45">{T.nav[2]}</a>
+          <a href="#" data-intro="link" data-i="3" data-jump="0.8">{T.nav[3]}</a>
+          <a href="#" data-intro="link" data-i="4" data-jump="manifesto">{T.nav[4]}</a>
         </div>
-        <Link href="/login" className="btn-dark" data-intro="btn">
-          Saathi se baat karein <Arrow />
-        </Link>
+        <div className="nav-right">
+          <LangSwitch lang={lang} onChange={setLang} className="ld-lang" compact />
+          <Link href="/login" className="btn-dark" data-intro="btn">
+            {T.cta} <Arrow />
+          </Link>
+        </div>
       </nav>
 
       <section id="story">
         <header className="hero">
           <h1 className="hl" aria-label="Sarkari Saathi" />
-          <p className="hero-sub">Har sarkari yojana, aapki bhasha mein, step by step.</p>
+          <p className="hero-sub">{T.heroSub}</p>
           <svg className="plane" viewBox="0 0 64 64" aria-hidden="true">
             <path d="M6 30 58 8 44 56 32 38z" fill="#fff" stroke="#1F2430" strokeWidth="2.4" strokeLinejoin="round" />
             <path d="M58 8 32 38l-4 14 4-14" fill="#DCE5EE" stroke="#1F2430" strokeWidth="2.4" strokeLinejoin="round" />
@@ -49,15 +96,13 @@ export default function Landing() {
         <div className="stage">
           <div className="process">
             <h2 className="ph">
-              <span className="w g">Yojana</span> <span className="w">se</span>{" "}
-              <span className="w chip" aria-hidden="true"><span className="chip-in" /></span>{" "}
-              <span className="w g">seedha</span> <span className="w">aap</span> <span className="w">tak,</span>
+              <Words list={T.process.l1} cls="w" />
               <br />
-              <span className="w">bina</span> <span className="w g">kisi</span> <span className="w">dalal</span> <span className="w">ke</span>
+              <Words list={T.process.l2} cls="w" />
             </h2>
-            <p className="psub">Eligibility, official fee, documents aur nearest CSC, sab ek baat-cheet mein.</p>
+            <p className="psub">{T.process.sub}</p>
             <Link href="/login" className="btn-dark pbtn">
-              Apni schemes dekhein <Arrow />
+              {T.process.btn} <Arrow />
             </Link>
           </div>
 
@@ -82,7 +127,7 @@ export default function Landing() {
                     <span className="av-in"><Logo /></span>
                   </div>
                   <b className="caller">Sarkari Saathi</b>
-                  <span className="caller-sub">Hindi · English</span>
+                  <span className="caller-sub">हिंदी · English · తెలుగు</span>
                   <div className="call-btns">
                     <span className="cbtn no" />
                     <span className="cbtn yes" />
@@ -91,10 +136,10 @@ export default function Landing() {
               </div>
             </div>
             <div className="skyw tl">
-              <span className="sw g">Website</span> <span className="sw g">nahi</span> <span className="sw">chalani aati?</span>
+              {T.skyTop.map(([t, g], i) => <span key={i}><span className={`sw${g ? " g" : ""}`}>{t}</span> </span>)}
             </div>
             <div className="skyw br">
-              <span className="sw g">Koi</span> <span className="sw">baat</span> <span className="sw g">nahi.</span> <span className="sw">Bas phone uthaiye.</span>
+              {T.skyBottom.map(([t, g], i) => <span key={i}><span className={`sw${g ? " g" : ""}`}>{t}</span> </span>)}
             </div>
           </div>
 
@@ -106,64 +151,36 @@ export default function Landing() {
         <div className="mstage">
           <div className="track">
             <div className="mintro">
-              <div className="mrow"><span className="mw g">Har</span><span className="mw">yojana,</span></div>
-              <div className="mrow"><span className="mw">aapki</span><span className="mw g">bhasha mein.</span></div>
-              <span className="ms lbl sm" data-rot="-6" style={{ background: "#EFCEBE", top: "-.95em", left: 0 }}>Hindi + English</span>
-              <span className="ms lbl sm" data-rot="-4" style={{ background: "#EBC9AE", top: "-1.1em", left: "3.4em" }}>phone ya website</span>
-              <span className="ms lbl sm" data-rot="4" style={{ background: "#BAD9E6", bottom: "-1em", left: ".6em" }}>bina dalal</span>
+              <div className="mrow">{T.intro.r1.map(([t, g], i) => <span key={i} className={`mw${g ? " g" : ""}`}>{t}</span>)}</div>
+              <div className="mrow">{T.intro.r2.map(([t, g], i) => <span key={i} className={`mw${g ? " g" : ""}`}>{t}</span>)}</div>
+              <span className="ms lbl sm" data-rot="-6" style={{ background: "#EFCEBE", top: "-.95em", left: 0 }}>{T.intro.labels[0]}</span>
+              <span className="ms lbl sm" data-rot="-4" style={{ background: "#EBC9AE", top: "-1.1em", left: "3.4em" }}>{T.intro.labels[1]}</span>
+              <span className="ms lbl sm" data-rot="4" style={{ background: "#BAD9E6", bottom: "-1em", left: ".6em" }}>{T.intro.labels[2]}</span>
             </div>
-            <span className="ms tile big" data-rot="-12" data-icon="rupee" style={{ background: "#F2C79A" }} />
-            <span className="mw g">Official</span>
-            <span className="mw">fee,</span>
-            <div className="mstack">
-              <span className="ms lbl dot" data-rot="-8" style={{ background: "#DDAD95" }}>₹ isse zyada nahi</span>
-              <span className="ms lbl sm" data-rot="6" style={{ background: "#B0AEC6" }}>sirf official source</span>
-            </div>
-            <span className="mw">poori</span>
-            <span className="mw g">checklist,</span>
-            <span className="ms spark" data-rot="0"><svg viewBox="0 0 20 20"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="#F4E3D3" /></svg></span>
-            <span className="ms tile" data-rot="8" data-icon="document" style={{ background: "#BAD9E6" }} />
-            <span className="mw">nearest</span>
-            <span className="mw">CSC</span>
-            <span className="mw g">aur</span>
-            <span className="mw g">dalal</span>
-            <span className="mw g">ki</span>
-            <span className="mw">koi</span>
-            <span className="mw">zarurat</span>
-            <span className="mw">nahi.</span>
-            <span className="ms lbl" data-rot="-8" style={{ background: "#EFCEBE" }}>step by step</span>
-            <span className="ms tile" data-rot="10" data-icon="wheat" style={{ background: "#D5E3C9" }} />
-            <span className="ms spark sm" data-rot="0"><svg viewBox="0 0 20 20"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="#F4E3D3" /></svg></span>
-            <span className="ms lbl" data-rot="3" style={{ background: "#B0AEC6" }}>Hindi mein</span>
-            <span className="mw g">Missed</span>
-            <span className="mw g">call</span>
-            <span className="mw">do,</span>
-            <span className="ms lbl" data-rot="-10" style={{ background: "#BAD9E6" }}>free call</span>
-            <span className="ms tile big" data-rot="-8" data-icon="phone" style={{ background: "#EFCEBE" }} />
-            <span className="mw">Saathi</span>
-            <span className="mw">wapas</span>
-            <span className="mw">call</span>
-            <span className="mw">karega</span>
-            <span className="mw g">aur</span>
-            <span className="mw g">har</span>
-            <span className="mw g">kadam</span>
-            <span className="mw g">par</span>
-            <span className="mw">saath</span>
-            <span className="mw">chalega.</span>
+            {T.items.map((it, i) => <ManifestoItem key={i} it={it} />)}
             <span className="mspacer" />
           </div>
         </div>
       </section>
 
       <section className="final">
-        <h2>Toh, shuru karein?</h2>
-        <p>Do minute mein jaaniye kaunsi yojana aapke liye hai, aur apply kaise karna hai.</p>
+        <h2>{T.final.h}</h2>
+        <p>{T.final.p}</p>
         <div className="final-btns">
-          <Link href="/login" className="btn-light">Saathi se baat karein <Arrow /></Link>
-          <Link href="/saathi#call" className="btn-ghost">Mujhe call karo</Link>
+          <Link href="/login" className="btn-light">{T.final.a} <Arrow /></Link>
+          <Link href="/saathi#call" className="btn-ghost">{T.final.b}</Link>
         </div>
-        <small>Hackathon prototype · Facts sirf official sources se · Koi document upload nahi</small>
+        <small>{T.final.small}</small>
       </section>
     </div>
   );
+}
+
+export default function Landing() {
+  const [lang, setLang, ready] = useLang();
+  const first = useRef<Lang | null>(null);
+  if (ready && first.current === null) first.current = lang;
+  if (!ready) return <div className="ld" style={{ minHeight: "100vh" }} />;
+  // Remount on language change (engine mutates the DOM); skip the intro after the first view
+  return <LandingInner key={lang} lang={lang} setLang={setLang} skipIntro={lang !== first.current} />;
 }

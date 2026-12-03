@@ -8,18 +8,18 @@ const HEADLINE = "Sarkari Saathi";
 const HERO_ICONS = ["plane", "phone", "passport", "wheat", "hospital", "rupee", "house"];
 
 const CARDS = [
-  { hi: "पासपोर्ट", en: "Passport", icon: "passport", bg: "#C9D6E3", tag: "Step-by-step" },
-  { hi: "पीएम किसान", en: "PM-Kisan", icon: "wheat", bg: "#D5E3C9", tag: "Eligibility" },
-  { hi: "आयुष्मान भारत", en: "Ayushman Bharat", icon: "hospital", bg: "#F1D3C2", tag: "Health" },
-  { hi: "राशन कार्ड", en: "Ration Card", icon: "house", bg: "#EBD9B4", tag: "Documents" },
-  { hi: "आय प्रमाण पत्र", en: "Income Certificate", icon: "document", bg: "#D9D3E6", tag: "Nearest CSC" },
-  { hi: "वृद्धावस्था पेंशन", en: "Old-age Pension", icon: "rupee", bg: "#CFE4EC", tag: "Official fee" },
-  { hi: "छात्रवृत्ति", en: "Scholarship", icon: "cap", bg: "#E6D3DA", tag: "Students" },
-  { hi: "उज्ज्वला", en: "Ujjwala", icon: "flame", bg: "#F3D9B9", tag: "Eligibility" },
-  { hi: "पीएम आवास", en: "PM Awas", icon: "house", bg: "#D6DDE9", tag: "Step-by-step" },
-  { hi: "जन धन", en: "Jan Dhan", icon: "bank", bg: "#DCE6D3", tag: "Documents" },
-  { hi: "किसान क्रेडिट कार्ड", en: "Kisan Credit Card", icon: "rupee", bg: "#EFE0C7", tag: "Farmers" },
-  { hi: "जन्म प्रमाण पत्र", en: "Birth Certificate", icon: "document", bg: "#E3D7EC", tag: "Nearest CSC" },
+  { id: "passport", hi: "पासपोर्ट", en: "Passport", icon: "passport", bg: "#C9D6E3", tag: "Step-by-step" },
+  { id: "pm-kisan", hi: "पीएम किसान", en: "PM-Kisan", icon: "wheat", bg: "#D5E3C9", tag: "Eligibility" },
+  { id: "ayushman", hi: "आयुष्मान भारत", en: "Ayushman Bharat", icon: "hospital", bg: "#F1D3C2", tag: "Health" },
+  { id: "ration-card", hi: "राशन कार्ड", en: "Ration Card", icon: "house", bg: "#EBD9B4", tag: "Documents" },
+  { id: "income-certificate", hi: "आय प्रमाण पत्र", en: "Income Certificate", icon: "document", bg: "#D9D3E6", tag: "Nearest CSC" },
+  { id: "pension", hi: "वृद्धावस्था पेंशन", en: "Old-age Pension", icon: "rupee", bg: "#CFE4EC", tag: "Official fee" },
+  { id: "scholarship", hi: "छात्रवृत्ति", en: "Scholarship", icon: "cap", bg: "#E6D3DA", tag: "Students" },
+  { id: "ujjwala", hi: "उज्ज्वला", en: "Ujjwala", icon: "flame", bg: "#F3D9B9", tag: "Eligibility" },
+  { id: "pm-awas", hi: "पीएम आवास", en: "PM Awas", icon: "house", bg: "#D6DDE9", tag: "Step-by-step" },
+  { id: "jan-dhan", hi: "जन धन", en: "Jan Dhan", icon: "bank", bg: "#DCE6D3", tag: "Documents" },
+  { id: "kisan-credit-card", hi: "किसान क्रेडिट कार्ड", en: "Kisan Credit Card", icon: "rupee", bg: "#EFE0C7", tag: "Farmers" },
+  { id: "birth-certificate", hi: "जन्म प्रमाण पत्र", en: "Birth Certificate", icon: "document", bg: "#E3D7EC", tag: "Nearest CSC" },
 ];
 
 // ---------- math helpers ----------
@@ -49,7 +49,7 @@ const lerpPose = (a: Pose, b: Pose, t: number): Pose => ({
   x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), r: lerp(a.r, b.r, t), s: lerp(a.s, b.s, t), o: lerp(a.o, b.o, t),
 });
 
-export function startLanding(root: HTMLElement): () => void {
+export function startLanding(root: HTMLElement, opts: { skipIntro?: boolean } = {}): () => void {
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector(sel) as T;
   const story = $("#story");
   const manifesto = $("#manifesto");
@@ -67,6 +67,7 @@ export function startLanding(root: HTMLElement): () => void {
   const skyWordBoxes = Array.from(root.querySelectorAll<HTMLElement>(".skyw"));
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const instant = reduced || !!opts.skipIntro;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
 
   let W = 0, H = 0, mob = false, n = 1, u = 1, hfs = 0, ic = 0, cw = 0, navH = 0;
@@ -183,7 +184,7 @@ export function startLanding(root: HTMLElement): () => void {
   }
 
   function runIntro() {
-    if (reduced) { finishHeadline(); return; }
+    if (instant) { finishHeadline(); return; }
     const t0 = performance.now();
     // logo / nav / button
     root.querySelectorAll<HTMLElement>("[data-intro]").forEach((el) => {
@@ -265,7 +266,14 @@ export function startLanding(root: HTMLElement): () => void {
     const d = document.createElement("div");
     d.className = "card";
     d.style.background = c.bg;
-    d.innerHTML = `<span class="tag">${c.tag}</span><div class="cicon">${pixelSvg(c.icon)}</div><div class="cname"><b lang="hi">${c.hi}</b><span>${c.en}</span></div>`;
+    d.style.setProperty("--card-bg", c.bg);
+    d.innerHTML = `<div class="cimg"></div><span class="tag">${c.tag}</span><div class="cicon">${pixelSvg(c.icon)}</div><div class="cname"><b lang="hi">${c.hi}</b><span>${c.en}</span></div>`;
+    const img = new Image();
+    img.onload = () => {
+      (d.querySelector(".cimg") as HTMLElement).style.backgroundImage = `url(${img.src})`;
+      d.classList.add("has-img");
+    };
+    img.src = `/cards/${c.id}.webp`;
     cardsLayer.appendChild(d);
     return d;
   });
@@ -314,9 +322,9 @@ export function startLanding(root: HTMLElement): () => void {
   // load rise for hero cards
   const riseOrder = [5, 2, 0, 1, 3, 4];
   const riseAt = [0.53, 0.6, 0.63, 0.7, 0.8, 0.86];
-  const riseStart: number[] = new Array(12).fill(reduced ? -10 : Infinity);
+  const riseStart: number[] = new Array(12).fill(instant ? -10 : Infinity);
   let loadT0 = performance.now();
-  if (!reduced) riseOrder.forEach((c, k) => (riseStart[c] = riseAt[k]));
+  if (!instant) riseOrder.forEach((c, k) => (riseStart[c] = riseAt[k]));
 
   // ---------- process words ----------
   const pWords = Array.from(processEl.querySelectorAll<HTMLElement>(".w"));
@@ -360,6 +368,14 @@ export function startLanding(root: HTMLElement): () => void {
   track.querySelectorAll<HTMLElement>(".mw").forEach((el) => {
     const text = el.textContent || "";
     el.textContent = "";
+    if (/[^\u0000-\u024F\u2000-\u20CF]/.test(text)) {
+      const s = document.createElement("span");
+      s.className = "mc";
+      s.textContent = text;
+      el.appendChild(s);
+      mItems.push({ el, kind: "w", done: false, rot: 0 });
+      return;
+    }
     for (const c of text) {
       const s = document.createElement("span");
       s.className = "mc";

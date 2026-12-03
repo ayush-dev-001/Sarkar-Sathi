@@ -7,7 +7,7 @@
   --logo-cut: var(--bg);
   min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr;
   background: var(--bg); color: var(--ink);
-  font-family: var(--font-inter, "Inter"), var(--font-deva, "Noto Sans Devanagari"), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-inter, "Inter"), var(--font-deva, "Noto Sans Devanagari"), var(--font-telu, "Noto Sans Telugu"), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 500; -webkit-font-smoothing: antialiased;
 }
 .lg *, .lg *::before, .lg *::after { box-sizing: border-box; }
@@ -37,11 +37,9 @@
 /* right form */
 .lg-main { display: grid; place-items: center; padding: 40px 24px; }
 .lg-form { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 18px; }
-.lg-lang { display: inline-flex; align-self: flex-start; padding: 4px; border-radius: 12px; background: #e8e1d6; gap: 4px; }
-.lg-lang button {
-  border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font: inherit; font-size: 14px; color: var(--sub); cursor: pointer;
-}
-.lg-lang button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(31, 36, 48, 0.12); }
+.lg-lang { align-self: flex-start; --ls-bg: #e8e1d6; }
+.lg-lang button { padding: 9px 14px; font-size: 14px; }
+.lg:lang(hi) h1, .lg:lang(te) h1, .lg:lang(hi) .lg-art h2, .lg:lang(te) .lg-art h2 { letter-spacing: 0; line-height: 1.25; }
 .lg-form h1 { margin: 6px 0 0; font-size: clamp(32px, 3vw, 44px); letter-spacing: -0.035em; font-weight: 560; line-height: 1.05; }
 .lg-sub { margin: -8px 0 6px; color: var(--sub); font-weight: 400; }
 .lg-form label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--sub); }
