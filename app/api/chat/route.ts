@@ -18,7 +18,7 @@ const LANG_RULE: Record<string, string> = {
   te: "Telugu. Write in Telugu script (simple everyday Telugu; words like passport/CSC can stay in English).",
 };
 
-export const functionDeclarations = specs.tools.map((t) => ({
+const functionDeclarations = specs.tools.map((t) => ({
   name: t.name,
   description: t.description,
   parameters: { type: "object", properties: t.parameters, ...(t.required?.length ? { required: t.required } : {}) },
