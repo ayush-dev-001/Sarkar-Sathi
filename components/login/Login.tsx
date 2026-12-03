@@ -65,6 +65,7 @@ export default function Login() {
               <b>+91</b>
               <input value={p.phone} onChange={set("phone")} inputMode="numeric" placeholder="98XXXXXXXX" autoComplete="tel-national" />
             </div>
+            <small className="lg-hint">ⓘ {t.phoneHint}</small>
           </label>
           <label>
             <span>{t.state}</span>

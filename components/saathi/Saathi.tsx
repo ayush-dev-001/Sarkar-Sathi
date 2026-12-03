@@ -6,11 +6,13 @@ import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Logo } from "../Logo";
 import { pixelSvg } from "../pixel-icons";
 import LangSwitch from "../LangSwitch";
-import { SAATHI, LANG_NAME_FOR_AGENT, useLang, type Lang } from "../i18n";
+import { SAATHI, CARDS, LANG_NAME_FOR_AGENT, useLang, type Lang } from "../i18n";
+import { ChecklistCard, CentresCard, DocCard } from "./Cards";
 import { loadProfile, saveProfile, type Profile } from "../profile";
 import "./saathi.css";
 
-type Msg = { role: "user" | "saathi"; text: string; via?: "voice" | "text"; error?: boolean };
+type Card = { type: "checklist" | "centres" | "doc"; data: any };
+type Msg = { role: "user" | "saathi"; text: string; via?: "voice" | "text"; error?: boolean; card?: Card; img?: string };
 
 // floating pixel icons in the stage background: [icon, left %, top %, size px, duration s, delay s]
 const FLOAT: [string, number, number, number, number, number][] = [
@@ -20,7 +22,7 @@ const FLOAT: [string, number, number, number, number, number][] = [
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-function Icon({ name }: { name: "phone" | "end" | "mic" | "micOff" | "send" | "back" }) {
+function Icon({ name }: { name: "phone" | "end" | "mic" | "micOff" | "send" | "back" | "camera" }) {
   const p: Record<string, ReactNode> = {
     phone: <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor" />,
     end: <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z" fill="currentColor" />,
@@ -28,6 +30,7 @@ function Icon({ name }: { name: "phone" | "end" | "mic" | "micOff" | "send" | "b
     micOff: <><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor" opacity=".35" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
     send: <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
     back: <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
+    camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></>,
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true">{p[name]}</svg>;
 }
@@ -46,6 +49,8 @@ function SaathiInner() {
   const orbRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const lastTyped = useRef("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const c = CARDS[lang];
   const langRef = useRef<Lang>(lang);
   langRef.current = lang;
 
@@ -118,7 +123,7 @@ function SaathiInner() {
 
   useEffect(() => {
     if (!toast) return;
-    const id = window.setTimeout(() => setToast(""), 5000);
+    const id = window.setTimeout(() => setToast(""), toast.length > 80 ? 9000 : 5000);
     return () => window.clearTimeout(id);
   }, [toast]);
 
@@ -186,10 +191,13 @@ function SaathiInner() {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next, profile: { ...profile, lang } }),
+          body: JSON.stringify({ messages: next.filter((m) => !m.card && !m.img).map((m) => ({ role: m.role, text: m.text })), profile: { ...profile, lang } }),
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data?.reply) setMsgs((m) => [...m, { role: "saathi", text: String(data.reply), via: "text" }]);
+        if (res.ok && data?.reply) {
+          const cards: Msg[] = (Array.isArray(data.cards) ? data.cards : []).map((cd: Card) => ({ role: "saathi", text: "", via: "text", card: cd }));
+          setMsgs((m) => [...m, { role: "saathi", text: String(data.reply), via: "text" }, ...cards]);
+        }
         else setMsgs((m) => [...m, { role: "saathi", text: `${t.chatFail}${data?.error ? ` (${data.error})` : res.status ? ` (server ${res.status})` : ""}`, via: "text", error: true }]);
       } catch (e) {
         setMsgs((m) => [...m, { role: "saathi", text: `${t.chatFail} (${(e as Error).message})`, via: "text", error: true }]);
@@ -199,6 +207,37 @@ function SaathiInner() {
     },
     [busy, connected, conversation, lang, msgs, profile, t]
   );
+
+  // Gemini Vision document check: resize in the browser, send once, never stored
+  async function checkDocument(file: File) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((ok, bad) => {
+        const im = new Image();
+        im.onload = () => ok(im);
+        im.onerror = bad;
+        im.src = url;
+      });
+      const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * scale);
+      cv.height = Math.round(img.height * scale);
+      cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
+      const dataUrl = cv.toDataURL("image/jpeg", 0.82);
+      setMsgs((m) => [...m, { role: "user", text: c.docBtn, img: dataUrl, via: "text" }]);
+      setBusy(true);
+      const res = await fetch("/api/doc-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: dataUrl }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.verdict) setMsgs((m) => [...m, { role: "saathi", text: "", via: "text", card: { type: "doc", data: data.verdict } }]);
+      else setMsgs((m) => [...m, { role: "saathi", text: `${c.docFail}${data?.error ? ` (${data.error})` : ""}`, via: "text", error: true }]);
+    } catch (e) {
+      setMsgs((m) => [...m, { role: "saathi", text: `${c.docFail} (${(e as Error).message})`, via: "text", error: true }]);
+    } finally {
+      URL.revokeObjectURL(url);
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   async function requestCall() {
     if (!profile?.phone) return setToast(t.noPhone);
@@ -210,6 +249,7 @@ function SaathiInner() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) return setToast(t.callSoon);
+      if (res.status === 403 && data?.code === "not_allowed") return setToast(t.callTrial);
       if (!res.ok) return setToast(data?.error || t.callSoon);
       setToast(t.callOk);
     } catch {
@@ -290,13 +330,25 @@ function SaathiInner() {
           <div className="sv-list" ref={listRef} aria-live="polite">
             {msgs.map((m, i) =>
               m.role === "saathi" ? (
-                <div key={i} className={`sv-row ai ${m.error ? "err" : ""}`}>
+                <div key={i} className={`sv-row ai ${m.error ? "err" : ""} ${m.card ? "has-card" : ""}`}>
                   <span className="sv-ava" aria-hidden="true" />
-                  <p>{m.text}</p>
+                  {m.card ? (
+                    m.card.type === "checklist" ? <ChecklistCard data={m.card.data} lang={lang} /> : m.card.type === "centres" ? <CentresCard data={m.card.data} lang={lang} /> : <DocCard data={m.card.data} lang={lang} />
+                  ) : (
+                    <p>{m.text}</p>
+                  )}
                 </div>
               ) : (
                 <div key={i} className="sv-row me">
-                  <p>{m.text}</p>
+                  {m.img ? (
+                    <figure className="sv-docimg">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.img} alt="" />
+                      <figcaption>{m.text}</figcaption>
+                    </figure>
+                  ) : (
+                    <p>{m.text}</p>
+                  )}
                 </div>
               )
             )}
@@ -309,7 +361,8 @@ function SaathiInner() {
           </div>
           {msgs.length <= 1 && (
             <div className="sv-chips">
-              {chips.map((c) => <button key={c} onClick={() => send(c)}>{c}</button>)}
+              {chips.map((x) => <button key={x} onClick={() => send(x)}>{x}</button>)}
+              <button className="chip-doc" onClick={() => fileRef.current?.click()}>📷 {c.docBtn}</button>
             </div>
           )}
           <form className="sv-compose" onSubmit={(e) => { e.preventDefault(); send(input); }}>
@@ -326,6 +379,10 @@ function SaathiInner() {
               rows={2}
               aria-label={t.placeholder}
             />
+            <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) checkDocument(f); }} />
+            <button type="button" className="sv-cam" onClick={() => fileRef.current?.click()} disabled={busy} aria-label={c.docBtn} title={c.docBtn}>
+              <Icon name="camera" />
+            </button>
             <button type="submit" className="sv-send" disabled={!input.trim() || busy} aria-label={t.send}>
               <Icon name="send" />
             </button>

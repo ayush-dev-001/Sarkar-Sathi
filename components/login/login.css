@@ -68,3 +68,4 @@
   .lg-tile:nth-child(n + 6) { display: none; }
   .lg-main { padding: 24px 20px 40px; place-items: start center; }
 }
+.lg .lg-hint { display: block; margin-top: 6px; font-size: 12px; line-height: 1.45; color: #7a5a1e; background: #fff6e3; border: 1px solid #f1dfb5; border-radius: 10px; padding: 7px 10px; }

@@ -17,6 +17,12 @@ export async function POST(req: Request) {
   const digits = String(body.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
   if (!/^[6-9]\d{9}$/.test(digits)) return NextResponse.json({ error: "Please give a valid 10-digit Indian mobile number." }, { status: 400 });
 
+  // Telecom trial: only verified numbers can receive calls. ALLOWED_CALL_NUMBERS = comma-separated 10-digit numbers.
+  const allowed = String(process.env.ALLOWED_CALL_NUMBERS || "").split(",").map((x) => x.replace(/\D/g, "").slice(-10)).filter(Boolean);
+  if (allowed.length && !allowed.includes(digits)) {
+    return NextResponse.json({ error: "trial_number_not_allowed", code: "not_allowed" }, { status: 403 });
+  }
+
   const now = Date.now();
   if (new Date().toDateString() !== day) { day = new Date().toDateString(); callsToday = 0; }
   if (now - (lastCall.get(digits) || 0) < 60_000) return NextResponse.json({ error: "Ek minute baad dobara try kijiye." }, { status: 429 });

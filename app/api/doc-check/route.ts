@@ -1,0 +1,26 @@
+// Gemini Vision "Document Check": classify a document photo, map it to verified rules.
+// The image is processed in memory for this one request and never stored or logged.
+import { NextResponse } from "next/server";
+import { geminiGenerate, textOf } from "@/lib/gemini";
+import { CLASSIFY_PROMPT, CLASSIFY_SCHEMA, verdictFor } from "@/lib/doccheck";
+
+export async function POST(req: Request) {
+  const body = (await req.json().catch(() => ({}))) as { image?: string };
+  const m = String(body.image || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return NextResponse.json({ error: "Please send a JPG/PNG/WebP photo." }, { status: 400 });
+  if (m[2].length > 4_000_000) return NextResponse.json({ error: "Photo is too large." }, { status: 413 });
+
+  const r = await geminiGenerate({
+    contents: [{ role: "user", parts: [{ inlineData: { mimeType: m[1], data: m[2] } }, { text: CLASSIFY_PROMPT }] }],
+    generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: CLASSIFY_SCHEMA },
+  });
+  if (r.error) return NextResponse.json({ error: r.error }, { status: 502 });
+
+  let parsed: { doc_type?: string; readable?: boolean; exact_dob_visible?: boolean | null } = {};
+  try {
+    parsed = JSON.parse(textOf(r.data));
+  } catch {
+    parsed = { doc_type: "unclear", readable: false };
+  }
+  return NextResponse.json({ verdict: verdictFor(String(parsed.doc_type || "unclear"), parsed.readable !== false, parsed.exact_dob_visible ?? null), model: r.model });
+}

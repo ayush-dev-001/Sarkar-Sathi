@@ -1,80 +1,66 @@
-# Sarkari Saathi — Tasks & Phases
+# Sarkari Saathi — Tasks & Phases (status: 3 Dec, 19:20)
 
-Rule: finish a phase's **Done when** before starting the next. If a phase overruns its timebox, cut scope, don't borrow from later phases.
+Legend: [x] done · [ ] pending · [~] replaced by a better approach (no longer needed)
 
-## Cut lines
-- **24-hour hackathon:** Phase 1 → 2 → 3 → 4 (landing + chat only) → 6. Skip 5 and 5b.
-- **36-hour hackathon:** all core phases + 5, then 5b only if 3 hours are left before Phase 6.
-- **Sleep:** 3–4 hours after Phase 3. A tired solo builder ships bugs.
+## What changed from the original plan
+- Phone calls: ElevenLabs Agents (Gemini 3.5 Flash) + Exotel Indian number (+91 80 4709 3610) instead of Twilio `<Gather>` + Redis.
+- Website voice: same ElevenLabs agent in the browser (`@elevenlabs/react`) instead of browser speech APIs.
+- Languages: Hindi, English, Telugu.
 
 ---
 
-## Phase 0 — Data & accounts (parallel, ongoing)
-- [ ] Passport JSON (passportindia.gov.in), every fact with `source` + `verifiedOn`
-- [ ] PM-Kisan JSON (pmkisan.gov.in) — exclusion rules with operators
-- [ ] Ayushman JSON (pmjay.gov.in) — `defaultResult: "maybe"` + `maybeHowToCheck`
-- [ ] `data/csc.json`: 10–15 CSCs + nearest PSK/POPSK around Phagwara/Jalandhar
-- [ ] `commonProblems`: talk to 1 CSC operator / applicant
-- [ ] Gemini API key (+ backup)
-- [ ] Twilio account + phone number; note account SID/token
-- [ ] Upstash Redis free database
-- [ ] Vercel account linked to GitHub
-- [ ] Test browser Hindi voice on the demo laptop (Chrome)
+## Phase 0 — Data & accounts
+- [x] Knowledge base for Passport, Ayushman (incl. Punjab MMSY, 70+ rule), PM-Kisan with sources + status flags — `data/knowledge_base.json`
+- [ ] CSC list verified by phone: at least 10 of 17 rows with phone, timing, services (all are `third_party` now)
+- [ ] Field research: 1 CSC operator / 2–3 applicants → "where touts ask money" (`field_research_todo`)
+- [x] Gemini API key · [ ] backup key
+- [x] ElevenLabs account + agent · [x] Exotel account + number · [x] Vercel deploy
+- [~] Twilio number, Upstash Redis, browser Hindi TTS test
 
-## Phase UI — Frontend shells (done first, by request)
-- [x] Landing page (scroll story) — `app/page.tsx` + `components/landing/`
-- [x] Demo login — `app/login` + `components/login/`
-- [x] Saathi voice/text screen — `app/saathi` + `components/saathi/`
-- [ ] Run locally: `npm install` then `npm run dev`, check all three pages
+## Phase UI — Frontend
+- [x] Landing scroll story (cards fan → scatter → pile → wheel, phone zoom, manifesto)
+- [x] Demo login (hi / en / te)
+- [x] Saathi page: animated orb, transcript, voice (ElevenLabs) + text (Gemini)
+- [x] Language switcher on all pages, auto-translate disabled
+- [ ] Card illustrations in `public/cards/*.webp` (optional; prompts ready)
 
-## Phase 1 — Brain + text chat (hours 0–4)
-- [ ] `/api/chat` calling Gemini with the system prompt (design.md §6)
-- [ ] Saathi page text mode wired to `/api/chat`
-- [ ] Deploy to Vercel once
+## Phase 1 — Brain + text chat
+- [x] `/api/chat` with Gemini + function calling, model fallback, clear errors
+- [x] Saathi text mode wired to `/api/chat`
+- [x] Deployed: https://sarkarsathi-phi.vercel.app
+- [ ] Confirm chat replies in Hindi, English and Telugu after the `GEMINI_MODEL` fix
 
-**Done when:** deployed URL; chat replies in Hindi and English.
+## Phase 2 — Tools + grounded answers
+- [x] Rules engine + `check_eligibility` (19 tests passing)
+- [x] `get_service_info`, `find_schemes`, `find_nearest_centre`, `build_checklist`
+- [x] Same tools used by phone agent (webhooks `/api/tools/*`, secret header) and website chat
+- [ ] **Chat shows a checklist card** (fee + warning, documents, where to go) instead of only text
+- [ ] Guardrail test: ask the passport fee 5 different ways (hi/en/te) → always the JSON fee + warning
 
-## Phase 2 — Tools + grounded answers (hours 4–10) ← core
-- [ ] Rules engine + `check_eligibility` with tests (3–4 cases per service)
-- [ ] `get_service_info`, `find_schemes`, `find_nearest_csc`, `build_checklist`
-- [ ] Function calling in `/api/chat`
-- [ ] Chat renders cards: eligibility, steps, **official fee + warning**, CSC, checklist
-- [ ] Guardrail test: ask the passport fee 5 ways → always the JSON fee
+## Phase 3 — Phone call
+- [x] Agent calls your phone from the Exotel number (dashboard test call works)
+- [x] `/api/call/start` + "Mujhe call karo" button (Exotel/Twilio switch via `TELEPHONY_PROVIDER`)
+- [x] Call-mode prompt: short turns, recap at the end, CSC fee rule, helpline instead of website
+- [~] `/api/call/voice`, `/api/call/turn`, Redis memory (ElevenLabs handles the call)
+- [ ] Website button tested end to end on the deployed site (needs Vercel env + redeploy)
+- [ ] Calls to numbers other than yours: Exotel KYC, or add teammates' numbers
 
-**Done when:** full passport flow in text, end to end, correct facts.
+## Phase 4 — Polish
+- [x] Scheme finder via chat ("Meri schemes dikhao" → `find_schemes`)
+- [ ] Checklist card print / share (with the Phase 2 card)
+- [x] Mobile layout of all pages
+- [ ] Test with one non-tech person (parent / mess staff / security guard) and note what confused them
 
-## Phase 3 — Phone call (hours 10–16) ← core, hard timebox
-- [ ] First hour: make Twilio call your own phone with a hard-coded Hindi `<Say>`. If this fails, fix account/number before anything else
-- [ ] `/api/call/start` (website button → outbound call)
-- [ ] `/api/call/voice` + `/api/call/turn` loop with `<Gather input="speech" language="hi-IN">`
-- [ ] Conversation memory in Redis by `CallSid`
-- [ ] Call-mode prompt: max 2 sentences per turn, confirm what was heard
-- [ ] "Mujhe call karo" button on Saathi page
+## Phase 5 — Stretch
+- [ ] **Inbound calls:** assign the Voicebot flow to the ExoPhone in Exotel ("Installed App") so anyone can call +91 80 4709 3610 and talk to Saathi
+- [ ] SMS checklist after the call (needs DLT; likely skip)
 
-**Done when:** pressing the button rings your phone and the passport flow completes by voice.
-**Fallback if blocked by hour 15:** browser voice mode on the Saathi page as the voice demo.
+## Phase 5b — New-scheme alerts → future scope slide only
 
-## Phase 4 — Polish (hours 16–20)
-- [ ] Scheme finder from login profile
-- [ ] Checklist card print/share
-- [ ] Mobile layout check of all pages
-- [ ] Test with one non-tech person
-
-## Phase 5 — Stretch: SMS + missed call (36h only)
-- [ ] SMS checklist after the call (if SMS provider/DLT allows)
-- [ ] Missed-call → callback
-
-## Phase 5b — Stretch: new-scheme alerts (only after everything above is stable)
-- [ ] Tiny store for demo users (phone, email, profile)
-- [ ] Scraper script: fetch list, diff, save new ones as `status: "unverified"`
-- [ ] "Check for new schemes" admin button (manual trigger)
-- [ ] Admin verify screen: fill rules + source, click "Verify"
-- [ ] Unverified → "may be relevant" alert; verified → real eligibility → "aap eligible ho"
-- [ ] Email alert first; SMS/call if ready
-
-## Phase 6 — Demo prep (last 4–5 hours, never skipped)
+## Phase 6 — Demo prep (never skipped)
 - [ ] Feature freeze
-- [ ] Rehearse demo script 3 times (design.md §9), including the live call
-- [ ] Record backup demo video
-- [ ] 5–6 slides: problem, solution, demo, how Gemini is used, vs myScheme, future scope
+- [ ] 3-minute demo script; rehearse 3 times including the live call on speaker
+- [ ] Record backup demo video (website + phone call)
+- [ ] 5–6 slides: problem, solution, live demo, how Gemini is used, vs myScheme, future scope
 - [ ] README with setup + screenshots
+- [ ] After the hackathon: rotate the Gemini key (it was pasted in chat)

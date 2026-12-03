@@ -8,3 +8,7 @@ out
 next-env.d.ts
 # Local secrets written by `elevenlabs onboard`
 /.env.local
+
+# Big source files: originals of public/cards and demo video/audio (keep out of git)
+/all_schemes_images/
+/demo/
