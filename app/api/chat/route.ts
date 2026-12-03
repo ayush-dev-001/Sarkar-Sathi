@@ -6,6 +6,7 @@ import { runTool } from "@/lib/tools";
 import { geminiGenerate } from "@/lib/gemini";
 import specs from "@/lib/tool-specs.json";
 import prompt from "@/lib/agent-prompt.json";
+import { limit, envNum } from "@/lib/ratelimit";
 
 type Msg = { role: "user" | "saathi"; text: string };
 type Part = { text?: string; functionCall?: { name: string; args?: Record<string, unknown> }; functionResponse?: unknown };
@@ -27,11 +28,18 @@ const functionDeclarations = specs.tools.map((t) => ({
 const CARD_RULE =
   "\n\nWEBSITE CARDS: On the website, results of build_checklist and find_nearest_centre are ALSO shown to the user as a card with Print and Share buttons. So after calling build_checklist, keep your text short (2-3 sentences) and say the full checklist is in the card below. When the user has finished understanding a service (eligibility + fee + documents), call build_checklist so they get the card.";
 
+const SLOW_DOWN: Record<"minute" | "day", Record<string, string>> = {
+  minute: { hi: "आप बहुत जल्दी-जल्दी संदेश भेज रहे हैं। एक मिनट रुककर फिर पूछिए।", en: "You're sending messages very fast. Please wait a minute and ask again.", te: "మీరు చాలా వేగంగా సందేశాలు పంపుతున్నారు. ఒక నిమిషం ఆగి మళ్ళీ అడగండి." },
+  day: { hi: "आज के लिए इस डेमो की सीमा पूरी हो गई है। कृपया कल फिर आइए।", en: "This demo has reached today's limit. Please come back tomorrow.", te: "ఈ డెమో ఈరోజు పరిమితి పూర్తయింది. దయచేసి రేపు మళ్ళీ రండి." },
+};
+
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { messages?: Msg[]; profile?: { name?: string; state?: string; lang?: string } };
   const msgs = (body.messages || []).slice(-20);
   const p = body.profile || {};
   const lang = p.lang && LANG_RULE[p.lang] ? p.lang : "hi";
+  const lim = limit(req, "chat", 10, envNum("CHAT_PER_IP_PER_DAY", 150), envNum("CHAT_MAX_PER_DAY", 3000));
+  if (lim) return NextResponse.json({ reply: SLOW_DOWN[lim === "minute" ? "minute" : "day"][lang] || SLOW_DOWN.day.hi });
   const system =
     prompt.system +
     CARD_RULE +
@@ -40,7 +48,7 @@ export async function POST(req: Request) {
 
   const contents: Content[] = msgs
     .filter((m) => m.text?.trim())
-    .map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
+    .map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: String(m.text).slice(0, 1500) }] }));
   while (contents.length && contents[0].role !== "user") contents.shift();
   if (!contents.length) return NextResponse.json({ reply: "…" });
 

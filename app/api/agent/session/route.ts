@@ -1,9 +1,12 @@
 // Gives the browser a short-lived credential to talk to the ElevenLabs agent (the API key never leaves the server).
 import { NextResponse } from "next/server";
+import { limit, envNum } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  if (limit(req, "voice", 3, envNum("VOICE_PER_IP_PER_DAY", 15), envNum("VOICE_MAX_PER_DAY", 200)))
+    return NextResponse.json({ error: "Voice limit reached, please use text chat or try later" }, { status: 429 });
   const key = process.env.ELEVENLABS_API_KEY;
   const agent = process.env.ELEVENLABS_AGENT_ID;
   if (!key || !agent) return NextResponse.json({ error: "ELEVENLABS_API_KEY / ELEVENLABS_AGENT_ID not set on the server" }, { status: 503 });

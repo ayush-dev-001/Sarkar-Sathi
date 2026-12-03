@@ -109,6 +109,7 @@ async function main() {
       language: "hi",
       prompt: { prompt: prompt.system + prompt.phone_addendum + (WITH_TOOLS ? "" : prompt.no_tools_addendum), llm: env.ELEVENLABS_LLM || "gemini-2.5-flash", tool_ids: toolIds, temperature: 0.3 },
     },
+    conversation: { max_duration_seconds: Number(env.VOICE_MAX_SECONDS || 480) },
     tts: { model_id: env.ELEVENLABS_TTS_MODEL || "eleven_flash_v2_5", ...(env.ELEVENLABS_VOICE_ID ? { voice_id: env.ELEVENLABS_VOICE_ID } : {}) },
   };
   let agentId = env.ELEVENLABS_AGENT_ID;

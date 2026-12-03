@@ -1,5 +1,5 @@
 // Diagnostics: which Gemini models work for this key, and how fast. Never returns the key.
-// Open /api/health?check=gemini   (makes a few tiny Gemini calls)
+// Open /api/health?check=gemini&token=<HEALTH_TOKEN>   (makes ~40 tiny Gemini calls)
 import { NextResponse } from "next/server";
 import specs from "@/lib/tool-specs.json";
 
@@ -26,7 +26,9 @@ export async function GET(req: Request) {
     phone_id_set: !!process.env.ELEVENLABS_PHONE_NUMBER_ID,
     call_allowlist_count: String(process.env.ALLOWED_CALL_NUMBERS || "").split(",").filter((x) => x.trim()).length,
   };
-  if (url.searchParams.get("check") !== "gemini" || !process.env.GEMINI_API_KEY) return NextResponse.json(base);
+  // The model check makes ~40 Gemini calls, so it only runs with the secret HEALTH_TOKEN (unset = disabled).
+  const token = process.env.HEALTH_TOKEN;
+  if (url.searchParams.get("check") !== "gemini" || !process.env.GEMINI_API_KEY || !token || url.searchParams.get("token") !== token) return NextResponse.json(base);
 
   const key = process.env.GEMINI_API_KEY;
   const out: Record<string, Record<string, string>> = {};

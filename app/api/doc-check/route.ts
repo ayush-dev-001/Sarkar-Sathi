@@ -2,9 +2,11 @@
 // The image is processed in memory for this one request and never stored or logged.
 import { NextResponse } from "next/server";
 import { geminiGenerate, textOf } from "@/lib/gemini";
+import { limit, envNum } from "@/lib/ratelimit";
 import { CLASSIFY_PROMPT, CLASSIFY_SCHEMA, verdictFor } from "@/lib/doccheck";
 
 export async function POST(req: Request) {
+  if (limit(req, "doc", 4, envNum("DOC_PER_IP_PER_DAY", 30), envNum("DOC_MAX_PER_DAY", 500))) return NextResponse.json({ error: "Too many photos. Please wait and try later." }, { status: 429 });
   const body = (await req.json().catch(() => ({}))) as { image?: string };
   const m = String(body.image || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return NextResponse.json({ error: "Please send a JPG/PNG/WebP photo." }, { status: 400 });
