@@ -272,6 +272,7 @@ export function findNearestCentre(a: Args) {
   const SC = KB.service_centres;
   let list: any[] = [];
   let note = "";
+  let extra: Record<string, unknown> = {};
 
   if (id === "passport") {
     list = (S.passport.nearest_centres as any[])
@@ -279,6 +280,16 @@ export function findNearestCentre(a: Args) {
       .filter((c) => (a.tatkaal ? c.tatkaal : true))
       .map((c) => ({ type: c.type, name: c.name, address: c.address, pincode: c.pincode, phone: c.phone, tatkaal: c.tatkaal, status: c.status, note: c.note }));
     note = "Appointment passportindia.gov.in par online book karke hi jaayein. POPSK Phagwara par Tatkaal nahi hota.";
+    const help = (SC.csc_centres as any[])
+      .map((c) => ({ type: "CSC", name: c.name, address: c.address, pincode: c.pincode, city: c.city, phone: c.phone, status: c.status }))
+      .map((c) => ({ c, s: score(c) }))
+      .sort((x, y) => y.s - x.s)
+      .slice(0, 2)
+      .map((r) => r.c);
+    extra = {
+      csc_for_form_help: help,
+      csc_fee_rule: "Registration, form aur appointment ki koi sarkari fee nahi. CSC madad ki chhoti service fee le sakta hai jo sarkari fee nahi hai; pehle poochh lein. Police verification ke liye kabhi paisa nahi.",
+    };
   } else {
     const cscs = (SC.csc_centres as any[]).map((c) => ({ type: "CSC", name: c.name, address: c.address, pincode: c.pincode, city: c.city, phone: c.phone, timing: c.timing, status: c.status }));
     const sewa = id === "ayushman" ? (SC.sewa_kendras as any[]).map((c) => ({ type: "Sewa Kendra", name: c.name, city: c.city, district: c.district, status: c.status })) : [];
@@ -293,6 +304,7 @@ export function findNearestCentre(a: Args) {
   const covered = ranked[0]?.s > 0 || (pin && /^144/.test(pin));
   return {
     centres: top,
+    ...extra,
     note,
     coverage: covered ? "Phagwara / Jalandhar" : "Abhi sirf Phagwara aur Jalandhar ka data hai. Doosre shehar ke liye locator.csccloud.in ya helpline 14599 (CSC) batayein.",
     verify: "Unverified ('third_party') centre ho toh user ko pehle phone karke confirm karne ko kahein.",

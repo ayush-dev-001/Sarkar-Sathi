@@ -75,3 +75,9 @@ test("bad input is a tool error, not a crash", () => {
   assert.ok((runTool("check_eligibility", { service_id: "xyz" }) as any).error);
   assert.ok((runTool("nope", {}) as any).error);
 });
+test("nearest centre: passport also suggests a CSC for form help with fee rule", () => {
+  const r: any = findNearestCentre({ service_id: "passport", pincode: "144411" });
+  assert.equal(r.csc_for_form_help.length, 2);
+  assert.equal(r.csc_for_form_help[0].pincode, "144411");
+  assert.ok(r.csc_fee_rule.includes("sarkari fee nahi"));
+});
