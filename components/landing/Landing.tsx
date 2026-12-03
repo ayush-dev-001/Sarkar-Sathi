@@ -178,9 +178,12 @@ function LandingInner({ lang, setLang, skipIntro }: { lang: Lang; setLang: (l: L
 
 export default function Landing() {
   const [lang, setLang, ready] = useLang();
-  const first = useRef<Lang | null>(null);
-  if (ready && first.current === null) first.current = lang;
   if (!ready) return <div className="ld" style={{ minHeight: "100vh" }} />;
-  // Remount on language change (engine mutates the DOM); skip the intro after the first view
-  return <LandingInner key={lang} lang={lang} setLang={setLang} skipIntro={lang !== first.current} />;
+  // Remount on language change (the engine mutates the DOM); the intro plays again in the new language
+  const change = (l: Lang) => {
+    if (l === lang) return;
+    window.scrollTo(0, 0);
+    setLang(l);
+  };
+  return <LandingInner key={lang} lang={lang} setLang={change} skipIntro={false} />;
 }

@@ -8,6 +8,7 @@ const telu = Noto_Sans_Telugu({ subsets: ["telugu"], weight: ["400", "500", "600
 const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
+  other: { google: "notranslate" }, // stop Chrome/Edge auto-translate: it rewrites the text and breaks the animations
   title: "Sarkari Saathi — Har yojana, aapki bhasha mein",
   description: "Voice-first AI guide for government schemes: eligibility, official fee, documents and nearest CSC, step by step in Hindi or English.",
 };
@@ -16,7 +17,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi" className={`${inter.variable} ${deva.variable} ${telu.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="hi" className={`${inter.variable} ${deva.variable} ${telu.variable} ${serif.variable} notranslate`} translate="no" suppressHydrationWarning>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );
