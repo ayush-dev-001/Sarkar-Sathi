@@ -1,0 +1,50 @@
+{
+  "id": "pmkisan",
+  "name": { "en": "Passport", "hi": "पासपोर्ट" },
+  "type": "service | scheme",
+  "level": "central | state",
+  "status": "verified | unverified",
+  "oneLineBenefit": { "en": "", "hi": "" },
+
+  "eligibility": {
+    "_howItWorks": "Questions are asked in order. Rules are checked top to bottom; the first matching rule decides. If no rule matches, defaultResult is used. ops: ==, !=, <, <=, >, >=, in, not_in. result: yes | no | maybe. Use 'maybe' when answers alone cannot decide (e.g. Ayushman needs a database check), and fill maybeHowToCheck.",
+    "questions": [
+      {
+        "id": "is_indian_citizen",
+        "ask": { "en": "Are you an Indian citizen?", "hi": "Kya aap Bharat ke nagrik hain?" },
+        "type": "boolean | number | choice",
+        "choices": []
+      }
+    ],
+    "rules": [
+      {
+        "field": "is_indian_citizen",
+        "op": "==",
+        "value": false,
+        "result": "no",
+        "reason": { "en": "", "hi": "" },
+        "source": ""
+      }
+    ],
+    "defaultResult": "yes",
+    "maybeHowToCheck": { "en": "", "hi": "", "link": "" }
+  },
+
+  "mode": "online | csc | office | online+visit",
+  "fees": [
+    { "label": { "en": "Normal, 36 pages", "hi": "" }, "amountINR": null, "source": "", "verifiedOn": "YYYY-MM-DD" }
+  ],
+  "documents": [
+    { "name": { "en": "", "hi": "" }, "required": true, "notes": "", "source": "" }
+  ],
+  "steps": [
+    { "n": 1, "title": { "en": "", "hi": "" }, "detail": { "en": "", "hi": "" }, "where": "online | csc | office", "source": "" }
+  ],
+  "timeTaken": { "en": "", "hi": "" },
+  "officialLinks": [""],
+  "helpline": "",
+  "grievance": "https://pgportal.gov.in",
+  "commonProblems": [
+    { "problem": "", "whereToutsAskMoney": "", "advice": "" }
+  ]
+}

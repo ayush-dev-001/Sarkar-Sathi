@@ -1,0 +1,69 @@
+{
+  "_note": "Single source of truth for the agent's tools. Used by /api/chat (Gemini function declarations) and scripts/create-agent.mjs (ElevenLabs webhook tools). Only flat literal params (ElevenLabs body params must be string/integer/number/boolean).",
+  "tools": [
+    {
+      "name": "check_eligibility",
+      "description": "Check if the user is eligible for a service/scheme using fixed rules from the verified knowledge base. Call this before telling anyone they are eligible. Pass only answers the user actually gave. If the result lists 'missing' questions, ask the first one, then call again.",
+      "parameters": {
+        "service_id": { "type": "string", "enum": ["passport", "ayushman", "pm_kisan"], "description": "Which service or scheme" },
+        "is_indian_citizen": { "type": "boolean", "description": "Passport: is the user an Indian citizen" },
+        "age": { "type": "integer", "description": "User's age in years (for the person applying)" },
+        "state": { "type": "string", "description": "Indian state the user lives in, e.g. Punjab" },
+        "lost_or_damaged": { "type": "boolean", "description": "Passport: is this to replace a lost, stolen or damaged passport" },
+        "owns_cultivable_land_in_own_name": { "type": "boolean", "description": "PM-Kisan: cultivable land recorded in the applicant's own name in land records" },
+        "family_govt_employee_non_class4": { "type": "boolean", "description": "PM-Kisan: anyone in the family (husband, wife, minor children) is a serving/retired government employee who is NOT Class IV / Group D / MTS" },
+        "family_pension_10k_plus_non_class4": { "type": "boolean", "description": "PM-Kisan: anyone in the family gets a monthly pension of Rs 10,000 or more (not Class IV / Group D / MTS)" },
+        "family_paid_income_tax_last_year": { "type": "boolean", "description": "PM-Kisan: anyone in the family paid income tax in the last assessment year" },
+        "family_practising_professional": { "type": "boolean", "description": "PM-Kisan: anyone in the family is a practising doctor, engineer, lawyer, CA or architect" },
+        "family_constitutional_or_political_post": { "type": "boolean", "description": "PM-Kisan: anyone in the family holds/held a constitutional post, or is/was a minister, MP, MLA, MLC, mayor or district panchayat chairperson" },
+        "land_held_by_institution": { "type": "boolean", "description": "PM-Kisan: the land is held by an institution, trust or company" }
+      },
+      "required": ["service_id"]
+    },
+    {
+      "name": "find_schemes",
+      "description": "Find which of the supported services/schemes (passport, Ayushman card, PM-Kisan) fit the user, from a short profile. Returns yes / no / maybe / need-more-info for each.",
+      "parameters": {
+        "state": { "type": "string", "description": "Indian state, e.g. Punjab" },
+        "age": { "type": "integer", "description": "User's age in years" },
+        "is_farmer_with_land": { "type": "boolean", "description": "User farms land recorded in their own name" },
+        "family_paid_income_tax_last_year": { "type": "boolean", "description": "Anyone in the family paid income tax last year" },
+        "family_govt_employee_non_class4": { "type": "boolean", "description": "Anyone in the family is a government employee (not Class IV / Group D)" }
+      },
+      "required": []
+    },
+    {
+      "name": "get_service_info",
+      "description": "Get verified facts about one topic of a service: fees, documents, steps, timelines, helpline etc. Every fact has a status: 'official' can be stated plainly; anything else must be said with 'please confirm on the official site'.",
+      "parameters": {
+        "service_id": { "type": "string", "enum": ["passport", "ayushman", "pm_kisan"], "description": "Which service" },
+        "topic": { "type": "string", "enum": ["overview", "fees", "documents", "steps", "timelines", "police_verification", "ekyc", "status_check", "common_problems", "dalal_warning", "helpline"], "description": "Which topic" }
+      },
+      "required": ["service_id", "topic"]
+    },
+    {
+      "name": "find_nearest_centre",
+      "description": "Find the nearest place to go in person (Passport Seva Kendra, CSC, Sewa Kendra) for a service, by 6-digit pincode or city. Coverage today: Phagwara and Jalandhar (Punjab) only.",
+      "parameters": {
+        "service_id": { "type": "string", "enum": ["passport", "ayushman", "pm_kisan"], "description": "Which service" },
+        "pincode": { "type": "string", "description": "6-digit Indian pincode" },
+        "city": { "type": "string", "description": "City name if pincode is unknown, e.g. Phagwara" },
+        "tatkaal": { "type": "boolean", "description": "Passport: user wants Tatkaal (only PSK, not POPSK)" }
+      },
+      "required": ["service_id"]
+    },
+    {
+      "name": "build_checklist",
+      "description": "Build the final checklist for the user: documents to carry, official fee, where to go, steps. Use at the end of a guidance conversation.",
+      "parameters": {
+        "service_id": { "type": "string", "enum": ["passport", "ayushman", "pm_kisan"], "description": "Which service" },
+        "age": { "type": "integer", "description": "Applicant's age in years" },
+        "lost_or_damaged": { "type": "boolean", "description": "Passport: replacing a lost/stolen/damaged passport" },
+        "tatkaal": { "type": "boolean", "description": "Passport: Tatkaal instead of Normal" },
+        "pages": { "type": "integer", "description": "Passport booklet pages: 36 or 60" },
+        "state": { "type": "string", "description": "Indian state" }
+      },
+      "required": ["service_id"]
+    }
+  ]
+}

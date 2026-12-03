@@ -1,0 +1,549 @@
+{
+  "meta": {
+    "title": "Citizen services knowledge base: Passport, Ayushman Bharat PM-JAY, PM-Kisan, CSC centres (Phagwara/Jalandhar)",
+    "version": "1.0.0",
+    "compiled_on": "2026-12-03",
+    "region_focus": "Phagwara (Kapurthala district) and Jalandhar, Punjab",
+    "currency": "INR",
+    "verification_legend": {
+      "official": "Confirmed on a government site or government notification",
+      "news_confirmed": "Confirmed by multiple news reports of a government notification; recheck on the official site",
+      "user_research": "Taken from the team's own research notes/PDFs; not independently re-checked",
+      "third_party": "From a third-party directory or blog; treat as a lead, not a fact",
+      "to_collect": "Must be collected in the field (phone call / interview / visit)"
+    },
+    "disclaimer": "Fees, rules and centre details change. Show users the official link next to every fact, and recheck before release."
+  },
+
+  "schemes": {
+
+    "passport": {
+      "id": "passport",
+      "name": "Indian Passport (Passport Seva)",
+      "authority": "Ministry of External Affairs (MEA)",
+      "official_portal": "https://www.passportindia.gov.in/",
+      "mobile_app": "mPassport Seva",
+      "helpline": { "number": "1800-258-1800", "label": "National Passport Seva call centre (toll free)", "status": "official" },
+
+      "eligibility": {
+        "who_can_apply": "Any Indian citizen. No education, income, job or marital-status requirement.",
+        "application_types": {
+          "fresh": "First ordinary passport for someone who has never held one.",
+          "reissue": "New booklet replacing an existing/previous passport: expiry or near-expiry, pages exhausted, change of address/name/spouse details, damaged, lost or stolen. Lost/stolen/damaged cases need extra documents and a higher fee."
+        },
+        "minors": {
+          "age_limit": "Below 18 years",
+          "parental_consent": "Parent/guardian consent required; Annexure D is the usual declaration. Special annexures for single parent, separated parents, adoption.",
+          "validity": "5 years or until age 18, whichever is earlier",
+          "age_15_to_18_option": "May opt for a 10-year adult passport (charged at the adult fee)",
+          "below_4_years": "Must bring a recent passport-size photo on a white background",
+          "police_verification": "Some minors are exempt if prescribed parental passport/consent conditions are met"
+        },
+        "status": "user_research"
+      },
+
+      "service_types": {
+        "normal": {
+          "description": "Standard processing at the standard fee. Police verification usually before issue (pre-PV); some first-time applicants giving Aadhaar + EPIC + PAN + Annexure E can get post-PV.",
+          "available_at": ["PSK", "POPSK"]
+        },
+        "tatkaal": {
+          "description": "Expedited issue for an extra fee. Usually post-police verification. No emergency travel ticket is needed just to apply.",
+          "extra_documents": {
+            "adult_18_plus": "Any 3 documents from the Tatkaal list + Tatkaal undertaking + normal supporting documents",
+            "minor_below_18": "Any 2 documents from serial numbers 1-6 of the Tatkaal list + undertaking"
+          },
+          "not_allowed_for": ["Some lost/stolen passport cases", "Certain major changes in personal particulars", "Some exceptional minor applications"],
+          "available_at": ["PSK only"],
+          "not_available_at": "POPSK (so not at POPSK Phagwara)",
+          "guidelines_url": "https://www.passportindia.gov.in/psp/tatkaalPassports"
+        },
+        "status": "user_research"
+      },
+
+      "fees": {
+        "effective_from": "2026-07-01",
+        "legal_basis": "Passports (Amendment) Rules, 2026",
+        "note": "Tatkaal figure is the TOTAL (normal fee + Tatkaal charge), not an add-on.",
+        "table": [
+          { "category": "Adult (18+) fresh/reissue, 36 pages", "normal": 2500, "tatkaal": 5000 },
+          { "category": "Adult (18+) fresh/reissue, 60 pages", "normal": 3500, "tatkaal": 6000 },
+          { "category": "Minor (<18) fresh/reissue, 36 pages", "normal": 1750, "tatkaal": 4250 },
+          { "category": "Adult lost/damaged, 36 pages", "normal": 5000, "tatkaal": 7500 },
+          { "category": "Adult lost/damaged, 60 pages", "normal": 6000, "tatkaal": 8500 },
+          { "category": "Minor lost/damaged", "normal": 4250, "tatkaal": 6750 },
+          { "category": "Police Clearance Certificate (PCC)", "normal": 750, "tatkaal": null }
+        ],
+        "previous_fees_before_2026_07_01": { "adult_36": 1500, "adult_60": 2000, "minor_36": 1000 },
+        "minors_15_to_18_choosing_10_year_passport": "Pay the adult fee",
+        "child_rebate": {
+          "claim": "10% rebate on basic fee for children aged 8 or below (fresh applications); illustrative minor fees ₹1,575 normal / ₹4,075 Tatkaal",
+          "status": "user_research",
+          "action": "Confirm on the official fee calculator; not seen in the 2026 news coverage"
+        },
+        "fee_calculator_url": "https://www.passportindia.gov.in/psp/FeeCalculator",
+        "status": "news_confirmed"
+      },
+
+      "documents": {
+        "address_proof": [
+          { "doc": "Aadhaar card", "note": "Accepted subject to validation" },
+          { "doc": "Electricity / water / eligible telephone bill", "note": "Must meet current advisory" },
+          { "doc": "Voter ID (EPIC)", "note": "Also works as DOB proof if exact DOB is printed" },
+          { "doc": "Gas connection proof", "note": "Conditions apply" },
+          { "doc": "Rent agreement", "note": "Must meet current advisory" },
+          { "doc": "Photo passbook of running bank account", "note": "Ordinary bank statement is NOT the same" },
+          { "doc": "Income Tax Assessment Order", "note": "" },
+          { "doc": "Spouse's passport copy", "note": "Conditions apply" },
+          { "doc": "Parent's passport copy", "note": "For minors" },
+          { "doc": "Employer certificate", "note": "Eligible employers only" }
+        ],
+        "address_rule": "Proof needed only for present address, but every address of the past one year must be declared.",
+        "dob_proof": {
+          "born_before_2023_10_01": ["Birth certificate", "Transfer / School Leaving Certificate", "Matriculation (Class 10) certificate", "PAN card with DOB", "Govt service record / Pension Payment Order", "Driving licence with DOB", "Voter ID with exact DOB", "LIC / public-company insurance policy bond"],
+          "born_on_or_after_2023_10_01": ["Birth certificate from the Registrar of Births and Deaths only"]
+        },
+        "one_document_for_both": {
+          "answer": "Voter ID (EPIC) with the exact DOB printed works as both address and DOB proof.",
+          "matrix": [
+            { "doc": "Aadhaar", "address": true, "dob": false },
+            { "doc": "Voter ID", "address": true, "dob": "only if exact DOB printed" },
+            { "doc": "PAN card", "address": false, "dob": true },
+            { "doc": "Birth certificate", "address": false, "dob": true },
+            { "doc": "Class 10 certificate", "address": false, "dob": true }
+          ],
+          "practical_combo": "Aadhaar (address) + Class 10 certificate (DOB and Non-ECR proof)"
+        },
+        "non_ecr": "Class 10 pass, age above 50, children below 18, certain income-tax payers and other listed categories; evidence required.",
+        "document_advisory_url": "https://www.passportindia.gov.in/psp/ListDocuments",
+        "dob_list_url": "https://www.passportindia.gov.in/psp/ListDOB",
+        "status": "user_research"
+      },
+
+      "steps": [
+        { "step": 1, "name": "Registration", "mode": "online", "detail": "Create account on passportindia.gov.in, choose your Passport Office (RPO Jalandhar for Jalandhar/Kapurthala)." },
+        { "step": 2, "name": "Fill form", "mode": "online", "detail": "Choose Fresh or Re-issue; enter personal, family, address details." },
+        { "step": 3, "name": "Submit", "mode": "online", "detail": "ARN (Application Reference Number) is generated." },
+        { "step": 4, "name": "Fee payment", "mode": "online", "detail": "Pay the government fee online." },
+        { "step": 5, "name": "Appointment", "mode": "online", "detail": "Pick PSK/POPSK, date, time. Booking itself has no separate fee." },
+        { "step": 6, "name": "PSK/POPSK visit", "mode": "offline", "detail": "Originals + self-attested copies. Counter A: scan, photo, biometrics. Counter B: document check. Counter C: Passport Officer. Photo is taken at the centre (except kids below 4)." },
+        { "step": 7, "name": "Police verification", "mode": "offline", "detail": "Pre or post issue depending on case; police visit/call you." },
+        { "step": 8, "name": "Printing and dispatch", "mode": "government", "detail": "Printed after grant." },
+        { "step": 9, "name": "Delivery", "mode": "offline", "detail": "India Post Speed Post." }
+      ],
+
+      "police_verification": {
+        "modes": { "pre_pv": "Before issue (common for Normal)", "post_pv": "After issue (usual for Tatkaal)", "no_pv": "Eligible cases only" },
+        "process": ["Passport Office sends request to police", "Routed to your police station", "Officer contacts/visits you", "Identity, address and documents checked", "Report sent back to Passport Office"],
+        "keep_ready": ["Aadhaar and address proof", "Application acknowledgement / file number", "Other ID documents", "Previous addresses"],
+        "duration": "No fixed official timeline; depends on station workload, your availability and address accuracy.",
+        "tracking": "mPassport Seva app / portal 'Track Application Status' with File Number + DOB. Shows overall stage, may not show every police step in real time.",
+        "faq_url": "https://www.passportindia.gov.in/psp/faqPoliceVerification",
+        "status": "user_research"
+      },
+
+      "timelines": {
+        "note": "Service timelines EXCLUDE police verification time and appointment waiting time.",
+        "table": [
+          { "category": "Fresh Normal", "max_working_days": 30 },
+          { "category": "Re-issue without pre-PV", "max_working_days": 7 },
+          { "category": "Re-issue with pre-PV", "max_working_days": 30 },
+          { "category": "Tatkaal", "max_working_days": 3 }
+        ],
+        "status": "user_research"
+      },
+
+      "nearest_centres": [
+        {
+          "type": "PSK",
+          "name": "Passport Seva Kendra Jalandhar (Saffron Tower)",
+          "address": "Saffron Tower, GT Road, Paragpur, Jalandhar, Punjab",
+          "pincode": "144005",
+          "phone": "0181-2236800",
+          "phone_status": "third_party",
+          "tatkaal": true,
+          "note": "Research says the older Eminent Mall PSK was merged into Saffron Tower from 14 Jan 2026; confirm on the RPO page before showing users.",
+          "status": "user_research"
+        },
+        {
+          "type": "POPSK",
+          "name": "Post Office Passport Seva Kendra Phagwara",
+          "address": "2nd floor, Head Post Office, Near Civil Courts, G.T. Road, Phagwara",
+          "pincode": "144401",
+          "phone": "01824-263111",
+          "phone_status": "third_party",
+          "tatkaal": false,
+          "status": "third_party"
+        },
+        {
+          "type": "RPO",
+          "name": "Regional Passport Office Jalandhar",
+          "address": "S.C.O. No. 42-51, Pocket-1, Near Bus Stand, Jalandhar, Punjab",
+          "pincode": "144001",
+          "phone": "0181-2242114, 0181-2242115",
+          "email": "rpo.jalandhar@mea.gov.in",
+          "jurisdiction": ["Hoshiarpur", "Jalandhar", "Jalandhar Rural", "Kapurthala", "SBS Nagar", "Gurdaspur", "Batala", "Pathankot", "Moga"],
+          "note": "RPO is for escalations; applicants go to PSK/POPSK, not the RPO.",
+          "url": "https://portal1.passportindia.gov.in/AppOnlineProject/rpo/rpoPages/rpoJalandhar/jalandharRPO.html",
+          "status": "official"
+        },
+        {
+          "type": "PSK",
+          "name": "Passport Seva Kendra Hoshiarpur",
+          "address": "Arora's Galaxy, Near Hotel Presidency, Bus Stand Road, Hoshiarpur, Punjab",
+          "pincode": null,
+          "phone": "01882-251711",
+          "phone_status": "third_party",
+          "tatkaal": true,
+          "status": "third_party"
+        }
+      ],
+
+      "fee_vs_private_charge": [
+        { "activity": "Registration", "govt_fee": 0, "private_charge": "Usually none" },
+        { "activity": "Form filling", "govt_fee": 0, "private_charge": "Optional assistance fee (must be disclosed as private)" },
+        { "activity": "Appointment booking", "govt_fee": 0, "private_charge": "Optional assistance fee" },
+        { "activity": "Passport application", "govt_fee": "As per fee table", "private_charge": "None required" },
+        { "activity": "Police verification", "govt_fee": 0, "private_charge": "None. Any demand is a bribe." },
+        { "activity": "Photocopy / scanning", "govt_fee": "Not a passport fee", "private_charge": "Actual printing cost" },
+        { "activity": "Delivery", "govt_fee": "Included", "private_charge": "None" }
+      ],
+
+      "dalal_risk_points": [
+        { "stage": "Appointment slot", "pattern": "Charging for normal booking, claiming 'early slots via contacts', selling 'guaranteed' slots", "truth": "There is no appointment fee and no broker route." },
+        { "stage": "Form filling", "pattern": "Presenting the private assistance charge as a government fee", "truth": "Form filling and registration are free on the portal. A CSC may charge a clearly disclosed service fee." },
+        { "stage": "Police verification", "pattern": "Demanding money to 'clear' or speed up verification", "truth": "No payment is due at any point of police verification. Report through grievance / vigilance channels." }
+      ],
+      "field_research_todo": {
+        "status": "to_collect",
+        "ask_csc_operators": ["Your charge for form filling?", "Separate charge for appointment booking?", "Do people ask you for earlier slots?", "Have you seen people claiming insider contacts?", "Most common applicant mistakes?"],
+        "ask_applicants": ["Did you do it yourself or via an agent?", "Total paid vs official fee?", "Any extra payment at police verification?", "Total time taken?", "Most confusing step?"],
+        "target_sample": { "applicants": "5-10", "csc_operators": "3-5", "police_personnel": "1-2" },
+        "record_format": ["respondent", "service", "amount_paid", "official_fee", "observation"]
+      },
+
+      "common_problems": [
+        { "problem": "Eligibility confusion", "fix": "Simple eligibility checker" },
+        { "problem": "Document confusion", "fix": "Document recommender (address vs DOB matrix)" },
+        { "problem": "Appointment difficulty", "fix": "Clear slot-booking guidance; check slots daily on the portal" },
+        { "problem": "Police verification anxiety", "fix": "Plain-language PV guide + tracking" },
+        { "problem": "Confusing status messages", "fix": "Translate status into plain Hindi/Punjabi" }
+      ],
+
+      "sources": [
+        "Indian Passport Application Research Report (team PDF, 3 Dec 2026)",
+        "MEA / news coverage of Passports (Amendment) Rules 2026 fee revision",
+        "passportindia.gov.in RPO Jalandhar page"
+      ]
+    },
+
+    "ayushman_bharat_pmjay": {
+      "id": "ayushman_bharat_pmjay",
+      "name": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY)",
+      "authority": "National Health Authority (NHA); State Health Agency (SHA) Punjab",
+      "official_portals": {
+        "scheme": "https://pmjay.gov.in/",
+        "beneficiary": "https://beneficiary.nha.gov.in/",
+        "hospital_search": "https://hospitals.pmjay.gov.in/",
+        "punjab_sha": "https://sha.punjab.gov.in/"
+      },
+      "mobile_app": "Ayushman App (Google Play)",
+      "helplines": [
+        { "number": "14555", "label": "PM-JAY national call centre, 24x7, toll free", "status": "official" },
+        { "number": "1800-11-0770", "label": "Missed call for Ayushman Vay Vandana card (70+)", "status": "news_confirmed" },
+        { "number": "1800-111-565", "label": "Alternate PM-JAY toll free", "status": "third_party" },
+        { "number": "104", "label": "Punjab health helpline (SHA queries)", "status": "third_party" }
+      ],
+
+      "eligibility": {
+        "how_to_check": "Log in on beneficiary.nha.gov.in or the Ayushman App with mobile OTP, choose State and District, search by Aadhaar, Family ID / Ration Card, or Name.",
+        "underlying_data": [
+          { "source": "SECC 2011", "detail": "Rural deprivation criteria and urban occupational categories" },
+          { "source": "RSBY", "detail": "Active RSBY cardholder families" },
+          { "source": "Frontline workers (added 2024)", "detail": "All ASHA workers, Anganwadi workers, Anganwadi helpers and their families" },
+          { "source": "State databases", "detail": "Where a state merges its own scheme, the portal also queries state data (e.g. NFSA ration cards; Jan Aadhaar in Rajasthan; PPP in Haryana; Samagra ID in MP)" }
+        ],
+        "senior_70_plus_rule": {
+          "exists": true,
+          "verified_via": "PIB",
+          "approved": "2024-09-11 (Union Cabinet)",
+          "rolled_out": "2024-10-29",
+          "rule": "Every Indian citizen aged 70+ (as per Aadhaar DOB) is eligible regardless of income.",
+          "card": "Ayushman Vay Vandana Card via Aadhaar e-KYC",
+          "cover": {
+            "already_in_pmjay_family": "Extra top-up up to ₹5 lakh/year only for the 70+ member(s), not shared with younger members",
+            "not_in_pmjay_family": "₹5 lakh/year shared among the 70+ members of that household"
+          },
+          "overlap": {
+            "cghs_echs_capf": "Must choose either that scheme or PM-JAY, not both",
+            "private_insurance_or_esic": "Still eligible for PM-JAY"
+          }
+        },
+        "status": "user_research"
+      },
+
+      "punjab_rule": {
+        "merged_with_state_scheme": true,
+        "current_state_scheme": "Mukh Mantri Sehat Yojana (MMSY), run by SHA Punjab",
+        "history": "Earlier Sarbat Sehat Bima Yojana / AB-MMSBY (2019). Upgraded to MMSY: Cabinet approval July 2025, registrations from Sept 2025, statewide rollout January 2026.",
+        "who_is_covered_now": "All bona fide resident families of Punjab, irrespective of income (universal). Punjab government employees and pensioners are also included.",
+        "cover": "₹10 lakh per family per year, cashless, at empanelled government and private hospitals",
+        "documents_reported": ["Aadhaar", "Voter ID (Punjab)"],
+        "where_to_get_card": "Sewa Kendras or CSCs; card can also be downloaded from the SHA Punjab portal after e-KYC + OTP",
+        "pmjay_family_in_punjab": "First ₹5 lakh is PM-JAY (works anywhere in India via portability); the state cover tops this up to ₹10 lakh.",
+        "legacy_extra_categories_before_mmsy": [
+          "NFSA Smart Ration Card holders",
+          "J-Form holder farmers (Punjab Mandi Board)",
+          "Registered construction workers (Punjab BOCW Welfare Board)",
+          "Small traders registered with Punjab Excise & Taxation Dept",
+          "Accredited and Yellow Card journalists"
+        ],
+        "legacy_note": "These categories mattered under the old income-based scheme. Under universal MMSY they are mainly useful as a way to find the family record.",
+        "open_question": "Confirm on sha.punjab.gov.in whether the state top-up above ₹5 lakh works outside Punjab.",
+        "status": "news_confirmed"
+      },
+
+      "benefit": {
+        "cover": "₹5 lakh per family per year (family floater), no cap on family size or age",
+        "senior_top_up": "Separate ₹5 lakh for 70+ members (see senior rule)",
+        "per_family_or_person": "Per family, shared by all members on the card",
+        "covered": ["Cashless, paperless inpatient hospitalisation", "1,961 procedures across 27 specialties (cardiology, oncology, orthopaedics, general surgery, etc.)", "Pre-existing diseases from day 1", "Diagnostics, medicines, implants", "3 days pre-hospitalisation", "15 days post-hospitalisation"],
+        "hospitals": "30,200+ empanelled public and private hospitals; national portability (card from any state works across India)",
+        "hospital_search_url": "https://hospitals.pmjay.gov.in/",
+        "status": "user_research"
+      },
+
+      "documents": [
+        { "doc": "Aadhaar card", "required": true, "purpose": "Identity and e-KYC" },
+        { "doc": "Ration card (NFSA) / PM letter / state family ID", "required": "to locate family record", "purpose": "In Punjab: ration card, J-Form, labour card etc." },
+        { "doc": "Active mobile number", "required": true, "purpose": "Portal login OTP and Aadhaar OTP" }
+      ],
+
+      "steps": {
+        "self_service": {
+          "channel": "beneficiary.nha.gov.in or Ayushman App",
+          "visit_needed": false,
+          "steps": [
+            "Choose Beneficiary, log in with mobile number + OTP",
+            "Select State, sub-scheme, District; search by Aadhaar or Family ID",
+            "Click e-KYC next to the member marked 'Identified / Card Not Generated'",
+            "Do e-KYC by Aadhaar OTP or Face Authentication (AadhaarFaceRD app on Android)",
+            "Capture live photo, check details, submit",
+            "Download the card 15-20 minutes after successful e-KYC (if auto-approved)"
+          ]
+        },
+        "assisted": {
+          "channel": "CSC or Ayushman Mitra desk at any empanelled hospital",
+          "bring": ["Aadhaar", "Ration card"],
+          "ekyc_mode": "Fingerprint or iris biometric"
+        },
+        "status": "official"
+      },
+
+      "fee": {
+        "new_card_and_ekyc": 0,
+        "hospital_ayushman_mitra": 0,
+        "official_basis": "NHA FAQ: beneficiary need not pay any cost for the Ayushman card. The old ₹30 CSC charge was dropped in 2021 under the NHA-CSC MoU; NHA pays card creation agencies.",
+        "status": "official",
+        "reprint_fee": {
+          "claim": "₹15 for a duplicate/PVC reprint of an already-approved card at CSC",
+          "status": "user_research",
+          "action": "Not found in official sources; confirm before showing this number to users"
+        },
+        "illegal_demands": ["Money for eligibility check", "Money for new registration / e-KYC", "Money at hospital admission for covered treatment"],
+        "bribe_point": true
+      },
+
+      "time_to_get_card": {
+        "auto_approved": "E-card downloadable about 15-20 minutes after e-KYC",
+        "manual_approval": "If Aadhaar and family record only partly match, it goes to SHA for approval; usually a few days",
+        "pvc_card": "Physical PVC card later via CSC, varies by state",
+        "status": "official"
+      },
+
+      "common_problems": [
+        { "problem": "Name not in the list", "cause": "Family not in SECC/RSBY/state data, or a spelling mismatch", "fix": "Search by every option (Aadhaar, ration card, name). In Punjab, check MMSY on the SHA Punjab portal (universal). 70+ members: apply for Vay Vandana card by Aadhaar alone. Otherwise call 14555." },
+        { "problem": "e-KYC fails", "cause": "Mobile not linked to Aadhaar, OTP not received, Aadhaar name/DOB mismatch with family record, face auth fails", "fix": "Use Face Auth or biometric at CSC/hospital. Correct Aadhaar details via UIDAI first if there is a mismatch." },
+        { "problem": "Card stuck in 'pending approval'", "cause": "Partial match sent for SHA review", "fix": "Wait a few days, then escalate on 14555 / SHA Punjab." },
+        { "problem": "Hospital refuses the card", "cause": "Hospital not empanelled for that procedure, or demanding cash", "fix": "Check hospital and specialty on hospitals.pmjay.gov.in; ask for the Ayushman Mitra desk; complain on 14555 or the SHA grievance portal." }
+      ],
+
+      "sources": [
+        "Team research notes (Ayushman section, Dec 2026)",
+        "NHA PM-JAY call-centre FAQ (card download timing, no-fee rule)",
+        "NHA-CSC MoU 2021 coverage (₹30 fee removed)",
+        "Punjab MMSY coverage: Tribune, PolicyBazaar, Vikaspedia, JoinDitto"
+      ]
+    },
+
+    "pm_kisan": {
+      "id": "pm_kisan",
+      "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "authority": "Ministry of Agriculture & Farmers Welfare",
+      "official_portal": "https://pmkisan.gov.in/",
+      "mobile_app": "PM-KISAN app (Android)",
+      "helplines": [
+        { "number": "155261", "label": "PM-Kisan helpline", "status": "news_confirmed" },
+        { "number": "1800-115-526", "label": "Toll free", "status": "news_confirmed" },
+        { "number": "011-24300606", "label": "Direct line", "status": "news_confirmed" }
+      ],
+      "emails": { "general": "pmkisan-ict@gov.in", "payments": "pmkisan-funds@gov.in" },
+
+      "benefit": {
+        "amount_per_year": 6000,
+        "installments": 3,
+        "amount_per_installment": 2000,
+        "mode": "Aadhaar-based DBT to the Aadhaar-seeded bank account",
+        "cycles": [
+          { "installment": 1, "period": "April - July" },
+          { "installment": 2, "period": "August - November" },
+          { "installment": 3, "period": "December - March" }
+        ],
+        "status": "user_research"
+      },
+
+      "eligibility": {
+        "who": "Any landholding farmer family with cultivable land recorded in State/UT land records. No minimum or maximum land size.",
+        "family_definition": "Husband, wife and minor children. Only one member per family gets the ₹6,000.",
+        "land_in_whose_name": "Applicant's own name. If land is still with a parent/grandparent, apply only after mutation (inheritance) is done in revenue records.",
+        "not_eligible_by_default": ["Tenant farmers", "Sharecroppers without ownership"],
+        "status": "user_research"
+      },
+
+      "exclusions": {
+        "rule": "If ANY member of the family (husband, wife or minor child) falls in ANY category below, the whole family is ineligible.",
+        "categories": [
+          { "id": "EX1", "category": "Institutional landholders", "detail": "Land held by institutions, trusts, companies, organisations", "exception": null },
+          { "id": "EX2", "category": "Constitutional post holders", "detail": "Former and present (President, VP, Governors, SC/HC judges, etc.)", "exception": null },
+          { "id": "EX3", "category": "Politicians / local body heads", "detail": "Former and present Ministers (Central/State), MPs, MLAs, MLCs, Mayors of Municipal Corporations, Chairpersons of District Panchayats", "exception": null },
+          { "id": "EX4", "category": "Government employees", "detail": "Serving or retired officers/employees of Central/State govt, PSEs, attached offices, autonomous bodies, regular local-body employees", "exception": "Multi-Tasking Staff / Class IV / Group D are eligible" },
+          { "id": "EX5", "category": "Pensioners", "detail": "Retired pensioners with monthly pension ₹10,000 or more", "exception": "MTS / Class IV / Group D pensioners are eligible regardless of pension" },
+          { "id": "EX6", "category": "Income tax payers", "detail": "Anyone who paid income tax in the last assessment year", "exception": null },
+          { "id": "EX7", "category": "Practising professionals", "detail": "Doctors, engineers, lawyers, CAs, architects registered with professional bodies and practising", "exception": null }
+        ],
+        "status": "user_research"
+      },
+
+      "documents": [
+        { "doc": "Land record (Khatauni / Jamabandi / Fard)", "note": "Cultivable land in applicant's own name" },
+        { "doc": "Aadhaar", "note": "Identity and DBT routing" },
+        { "doc": "Aadhaar-seeded bank account", "note": "Must be mapped on NPCI DBT mapper" },
+        { "doc": "Mobile linked to Aadhaar", "note": "For OTPs" },
+        { "doc": "Farmer ID (Kisan Pehchaan Patra)", "note": "Mandatory for NEW applicants where the AgriStack Farmer Registry is live; Punjab has joined AgriStack. Confirm current Punjab status before telling users it is compulsory." }
+      ],
+
+      "steps": [
+        { "step": 1, "name": "Register", "mode": "online or CSC", "detail": "pmkisan.gov.in > Farmers Corner > New Farmer Registration. Choose Rural/Urban, enter Aadhaar, mobile, State; verify OTP." },
+        { "step": 2, "name": "Personal and land details", "mode": "online or CSC", "detail": "Name exactly as in Aadhaar, bank details, District/Tehsil/Village, Khasra number, area; upload land document." },
+        { "step": 3, "name": "e-KYC", "mode": "online or CSC", "detail": "OTP, Face Auth or biometric." },
+        { "step": 4, "name": "State verification", "mode": "government", "detail": "Goes to Patwari / Tehsil / District / State Nodal Officer. Land checked against state records; family checked against income tax, payroll and pension data. Approved names join the beneficiary list." }
+      ],
+
+      "ekyc": {
+        "mandatory": true,
+        "consequence_if_missing": "Installments are withheld",
+        "modes": [
+          { "mode": "OTP", "where": "pmkisan.gov.in (e-KYC button)", "fee": 0, "needs": "Mobile linked to Aadhaar" },
+          { "mode": "Face Authentication", "where": "PM-KISAN app + AadhaarFaceRD app (Android)", "fee": 0, "needs": "Android phone" },
+          { "mode": "Biometric (fingerprint)", "where": "CSC / State Seva Kendra", "fee": 15, "needs": "When mobile is not linked to Aadhaar" }
+        ]
+      },
+
+      "status_check": {
+        "path": "pmkisan.gov.in > Farmers Corner > Know Your Status",
+        "inputs": ["Registration Number (can be retrieved on the same page using Aadhaar or mobile)", "Captcha", "OTP"],
+        "shows": ["Personal record", "Land Seeding flag", "e-KYC flag", "Aadhaar Bank Seeding flag", "Installment-wise payment status"]
+      },
+
+      "timelines": [
+        { "stage": "Registration", "duration": "10-15 minutes" },
+        { "stage": "e-KYC flag update", "duration": "~24 hours" },
+        { "stage": "State / revenue verification", "duration": "2-6 weeks (up to 2 months)" },
+        { "stage": "First installment", "duration": "Next 4-month window after approval (3-6 months)" },
+        { "stage": "Bank credit after 'FTO Processed - Yes'", "duration": "3-5 working days" }
+      ],
+
+      "common_problems": [
+        { "problem": "Installment stopped / e-KYC Status: No", "cause": "e-KYC pending", "fix": "OTP e-KYC on portal, Face e-KYC on app, or biometric at CSC. Updates in ~24 hours." },
+        { "problem": "Land Seeding: No", "cause": "Revenue officials have not verified/linked land", "fix": "Give Aadhaar, PM-Kisan registration number and Khatauni/Fard copy to the Patwari / Block Agriculture Office. 7-14 days." },
+        { "problem": "Aadhaar Bank Seeding: No", "cause": "Account linked to Aadhaar but not mapped on NPCI DBT", "fix": "Submit NPCI Aadhaar seeding / DBT mandate form at the bank, or open an IPPB account. 2-5 working days." },
+        { "problem": "Name mismatch (Aadhaar vs land/bank)", "cause": "Spelling difference", "fix": "Farmers Corner > Updation of Self Registered Farmers. 3-7 days." },
+        { "problem": "FTO Processed - Yes, but no money", "cause": "Awaiting bank settlement or sent to another Aadhaar-mapped account", "fix": "Wait 3-5 working days; check passbook for 'PM-KISAN-BNFT'; check all your accounts." }
+      ],
+
+      "fees": [
+        { "service": "Self registration (portal/app)", "fee": 0 },
+        { "service": "OTP / Face e-KYC (portal/app)", "fee": 0 },
+        { "service": "New registration at CSC", "fee": 15, "note": "Printing/scanning extra if used" },
+        { "service": "Biometric e-KYC at CSC", "fee": 15, "note": "Do not pay more than this" }
+      ],
+      "fees_status": "user_research",
+
+      "dalal_risk_points": [
+        { "stage": "CSC e-KYC", "pattern": "Charging more than ₹15", "truth": "₹15 is the stated CSC fee; OTP/Face e-KYC at home is free." },
+        { "stage": "Registration", "pattern": "Selling 'guaranteed approval'", "truth": "Approval depends only on land records and exclusion checks by the state." }
+      ],
+
+      "sources": [
+        "PM-Kisan Complete Scheme Guide (team PDF)",
+        "Helpline numbers: multiple 2026 news/insurer pages",
+        "Farmer ID: MoA&FW requirement for new applicants; Tribune on Punjab joining AgriStack"
+      ]
+    }
+  },
+
+  "service_centres": {
+    "region": "Phagwara (Kapurthala district) and Jalandhar",
+    "how_to_verify": "Search locator.csccloud.in, then call each centre once and fill phone, timing and services. Until then treat every CSC row as unverified.",
+    "csc_national_helpdesk": { "number": "14599", "hours": "Mon-Sat 9:30 AM - 6:00 PM", "status": "official" },
+    "sewa_kendra_helpline": { "number": "1100", "label": "Punjab Sewa Kendra complaints/queries", "status": "official" },
+    "note_on_punjab": "Punjab also has state-run Sewa Kendras (operator: Terracis Citizen Service LLP). MMSY health cards are issued at Sewa Kendras and CSCs.",
+
+    "csc_centres": [
+      { "id": "CSC-PGW-01", "name": "Jan Sewa Kendra", "vle": "Ashwani Kumar", "address": "Gol Market, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-02", "name": "CSC (Deepak Kumar)", "vle": "Deepak Kumar", "address": "Opposite JCT Mill, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-03", "name": "CSC (Ashok Kumar)", "vle": "Ashok Kumar", "address": "Plahi Road, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-04", "name": "CSC (Hanish Gupta)", "vle": "Hanish Gupta", "address": "New Mandi, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-05", "name": "Pawa Enterprises", "vle": "Harmesh Kumar Pahwa", "address": "Hargobind Nagar, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-06", "name": "City Suvidha", "vle": "Rohit", "address": "360 Hargobind Nagar, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-07", "name": "CSC Kender Dyalpura", "vle": "Pankaj Mittal", "address": "Onkar Nagar, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-08", "name": "Aadhar Sewa (CSC)", "vle": "Raman", "address": "Onkar Nagar, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-09", "name": "CSC Center", "vle": "Rakesh Kumar Atwal", "address": "SCO-38, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-10", "name": "Sagar Services", "vle": "Raman", "address": "Hoshiarpur Road, near PSPCL, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-11", "name": "Shri Ganesh CSC", "vle": "Ganesh", "address": "Banga Road, near Shiv (temple), Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-12", "name": "CDC Centre", "vle": "Sameer", "address": "Main Road, Mehli Gate, Phagwara", "pincode": "144401", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-PGW-13", "name": "Suwidha Kendra", "vle": "Naryan", "address": "Block 15A, Uni Mall, University Campus, Chaheru (LPU)", "pincode": "144411", "city": "Phagwara", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "note": "Inside LPU campus; easiest centre to visit and interview first", "status": "third_party" },
+      { "id": "CSC-JAL-01", "name": "Happy Sewa Kendra", "vle": "Kiran Kumari", "csc_id": "366445140012", "address": "H.No. 114, Guru Nanak Nagar, Basti Sheikh, Jalandhar", "pincode": "144002", "city": "Jalandhar", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-JAL-02", "name": "Common Service Centre - CSC Jalandhar", "vle": null, "address": "SCO-5, 62 Garden Colony, Jalandhar", "pincode": null, "city": "Jalandhar", "phone": "+91 98781 27271", "timing": null, "services": { "ayushman_card": "listed on its Facebook page", "pm_kisan_ekyc": null, "passport_form": "listed on its Facebook page" }, "status": "third_party" },
+      { "id": "CSC-JAL-03", "name": "Koushav Digital Seva", "vle": "Koushav Mohindru", "csc_id": "215532570010", "address": "Chogitti, Jalandhar", "pincode": "144009", "city": "Jalandhar", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" },
+      { "id": "CSC-JAL-04", "name": "Digital Seva Kendra and Gill Computer Centre", "vle": "Sarbjit Singh", "csc_id": "163716660018", "address": "Shakti Nagar, Nakodar, Jalandhar", "pincode": "144040", "city": "Nakodar (Jalandhar)", "phone": null, "timing": null, "services": { "ayushman_card": null, "pm_kisan_ekyc": null, "passport_form": null }, "status": "third_party" }
+    ],
+
+    "sewa_kendras": [
+      { "name": "Suwidha Centre, SDM Office Phagwara", "code": "PB-036-00205-U013", "district": "Kapurthala", "city": "Phagwara", "type": "II", "status": "official" },
+      { "name": "Sewa Kendra near Baba Gaddia Stadium, Phagwara", "code": "PB-036-00205-U010", "district": "Kapurthala", "city": "Phagwara", "type": "II", "status": "official" },
+      { "name": "Sewa Kendra, Old Octroi Post Hadiabad, Phagwara", "code": "PB-036-00205-U009", "district": "Kapurthala", "city": "Phagwara", "type": "II", "status": "official" },
+      { "name": "Sewa Kendra, DC Office Jalandhar", "district": "Jalandhar", "city": "Jalandhar", "type": "I", "status": "official" },
+      { "name": "Sewa Kendra, Opp. Parminder Hospital, Hoshiarpur Road", "district": "Jalandhar", "city": "Jalandhar", "type": "II", "status": "official" },
+      { "name": "Sewa Kendra, PIMS, Garha Road", "district": "Jalandhar", "city": "Jalandhar", "type": "II", "status": "official" },
+      { "name": "Sewa Kendra, New Sabzi Mandi, Maqsudan", "district": "Jalandhar", "city": "Jalandhar", "type": "II", "status": "official" },
+      { "name": "Sewa Kendra, Back Side Patwarkhana, Phillaur", "district": "Jalandhar", "city": "Phillaur", "type": "II", "status": "official" }
+    ],
+    "sewa_kendra_contacts": {
+      "jalandhar_district_manager": { "name": "Bahader Singh", "phone": "8198033350", "email": "dm.jalandhar@paradigmithr.com", "status": "official" }
+    },
+
+    "field_verification_checklist": {
+      "status": "to_collect",
+      "per_centre": ["Confirm it is still operating", "Phone number", "Opening hours and weekly off", "Makes Ayushman / MMSY cards? (Y/N)", "Does PM-Kisan biometric e-KYC? (Y/N)", "Helps with passport forms? Charge?", "Charge for each service (compare with official fee)"],
+      "target": "Verify at least 10 of the 17 CSC rows before the demo"
+    },
+
+    "sources": [
+      "Goodreturns CSC directory (Phagwara)",
+      "Punjab Saathi / publicservicesmap / cscegovin directory pages (Jalandhar)",
+      "kapurthala.gov.in and jalandhar.nic.in Sewa Kendra pages",
+      "csc.gov.in contacts"
+    ]
+  }
+}

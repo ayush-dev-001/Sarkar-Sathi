@@ -1,0 +1,7 @@
+{
+  "region": "Phagwara / Jalandhar, Punjab",
+  "verifiedOn": "YYYY-MM-DD",
+  "centres": [
+    { "id": "csc-001", "type": "CSC | PSK | POPSK", "name": "", "address": "", "pincode": "", "timing": "", "phone": "", "services": ["ayushman", "pmkisan"], "source": "" }
+  ]
+}

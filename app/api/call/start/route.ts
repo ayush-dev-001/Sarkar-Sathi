@@ -1,0 +1,39 @@
+// "Mujhe call karo": ask ElevenLabs to call the user's phone through the imported number.
+// TELEPHONY_PROVIDER = "exotel" (Indian +91 ExoPhone) or "twilio".
+import { NextResponse } from "next/server";
+
+// Simple in-memory guard so a public demo can't be used to dial numbers in a loop.
+// (Resets when the server restarts; good enough for a hackathon demo.)
+const lastCall = new Map<string, number>();
+let callsToday = 0;
+let day = new Date().toDateString();
+
+export async function POST(req: Request) {
+  const { ELEVENLABS_API_KEY: key, ELEVENLABS_AGENT_ID: agent, ELEVENLABS_PHONE_NUMBER_ID: phoneId } = process.env;
+  if (!key || !agent || !phoneId) {
+    return NextResponse.json({ error: "Calling is not configured yet (agent or phone number id missing)." }, { status: 503 });
+  }
+  const body = (await req.json().catch(() => ({}))) as { phone?: string };
+  const digits = String(body.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  if (!/^[6-9]\d{9}$/.test(digits)) return NextResponse.json({ error: "Please give a valid 10-digit Indian mobile number." }, { status: 400 });
+
+  const now = Date.now();
+  if (new Date().toDateString() !== day) { day = new Date().toDateString(); callsToday = 0; }
+  if (now - (lastCall.get(digits) || 0) < 60_000) return NextResponse.json({ error: "Ek minute baad dobara try kijiye." }, { status: 429 });
+  if (callsToday >= Number(process.env.MAX_CALLS_PER_DAY || 40)) return NextResponse.json({ error: "Aaj ki demo call limit poori ho gayi." }, { status: 429 });
+
+  const provider = (process.env.TELEPHONY_PROVIDER || "exotel").toLowerCase() === "twilio" ? "twilio" : "exotel";
+  const res = await fetch(`https://api.elevenlabs.io/v1/convai/${provider}/outbound-call`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "xi-api-key": key },
+    body: JSON.stringify({ agent_id: agent, agent_phone_number_id: phoneId, to_number: `+91${digits}` }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    console.error("ElevenLabs outbound call failed", res.status, detail.slice(0, 500));
+    return NextResponse.json({ error: "Call shuru nahi ho payi." }, { status: 502 });
+  }
+  lastCall.set(digits, now);
+  callsToday++;
+  return NextResponse.json({ ok: true });
+}
