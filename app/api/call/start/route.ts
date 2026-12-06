@@ -1,6 +1,8 @@
 // "Mujhe call karo": ask ElevenLabs to call the user's phone through the imported number.
 // TELEPHONY_PROVIDER = "exotel" (Indian +91 ExoPhone) or "twilio".
 import { NextResponse } from "next/server";
+import { callerFrom, sbRest } from "@/lib/auth";
+import { userLimit } from "@/lib/ratelimit";
 
 // Simple in-memory guard so a public demo can't be used to dial numbers in a loop.
 // (Resets when the server restarts; good enough for a hackathon demo.)
@@ -13,8 +15,13 @@ export async function POST(req: Request) {
   if (!key || !agent || !phoneId) {
     return NextResponse.json({ error: "Calling is not configured yet (agent or phone number id missing)." }, { status: 503 });
   }
-  const body = (await req.json().catch(() => ({}))) as { phone?: string };
-  const digits = String(body.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const caller = callerFrom(req);
+  if (!caller) return NextResponse.json({ error: "login_required" }, { status: 401 });
+  if (!(await userLimit(caller, "call", 86400, 3))) return NextResponse.json({ error: "Aaj ki call limit poori ho gayi." }, { status: 429 });
+  // The number to dial comes from the signed-in user's saved profile, never from the request body.
+  const pr = await sbRest(`profiles?select=phone&id=eq.${encodeURIComponent(caller.uid)}`, caller.at);
+  const saved = pr.ok ? (await pr.json().catch(() => []))[0] : null;
+  const digits = String(saved?.phone || "");
   if (!/^[6-9]\d{9}$/.test(digits)) return NextResponse.json({ error: "Please give a valid 10-digit Indian mobile number." }, { status: 400 });
 
   // Telecom trial: only verified numbers can receive calls. ALLOWED_CALL_NUMBERS = comma-separated 10-digit numbers.

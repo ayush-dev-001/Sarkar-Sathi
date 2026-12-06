@@ -6,7 +6,9 @@ import { runTool } from "@/lib/tools";
 import { geminiGenerate } from "@/lib/gemini";
 import specs from "@/lib/tool-specs.json";
 import prompt from "@/lib/agent-prompt.json";
-import { limit, envNum } from "@/lib/ratelimit";
+import { limit, envNum, userLimit } from "@/lib/ratelimit";
+import { callerFrom } from "@/lib/auth";
+import { BadInput, readJson } from "@/lib/validate";
 
 export const maxDuration = 60;
 
@@ -36,12 +38,29 @@ const SLOW_DOWN: Record<"minute" | "day", Record<string, string>> = {
 };
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { messages?: Msg[]; profile?: { name?: string; state?: string; lang?: string } };
-  const msgs = (body.messages || []).slice(-20);
-  const p = body.profile || {};
+  const caller = callerFrom(req);
+  if (!caller) return NextResponse.json({ error: "login_required" }, { status: 401 });
+  let body: Record<string, unknown>;
+  try {
+    body = await readJson(req, 80_000);
+  } catch (e) {
+    if (e instanceof BadInput) return NextResponse.json({ error: e.message }, { status: 400 });
+    throw e;
+  }
+  // Only well-formed messages; anything else is dropped.
+  const msgs: Msg[] = (Array.isArray(body.messages) ? body.messages : [])
+    .filter((m: any) => m && (m.role === "user" || m.role === "saathi") && typeof m.text === "string")
+    .slice(-20)
+    .map((m: any) => ({ role: m.role, text: m.text }));
+  const rawP = (body.profile && typeof body.profile === "object" ? body.profile : {}) as Record<string, unknown>;
+  // Profile values go into the system prompt, so keep them short and plain (no prompt injection through the name field).
+  const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[^\p{L}\p{M} .'-]/gu, "").trim().slice(0, max) : "");
+  const p = { name: clean(rawP.name, 40), state: clean(rawP.state, 30), lang: typeof rawP.lang === "string" ? rawP.lang : "hi" };
   const lang = p.lang && LANG_RULE[p.lang] ? p.lang : "hi";
   const lim = limit(req, "chat", 10, envNum("CHAT_PER_IP_PER_DAY", 150), envNum("CHAT_MAX_PER_DAY", 3000));
   if (lim) return NextResponse.json({ reply: SLOW_DOWN[lim === "minute" ? "minute" : "day"][lang] || SLOW_DOWN.day.hi });
+  if (!(await userLimit(caller, "chat", 3600, envNum("CHAT_PER_USER_PER_HOUR", 60))))
+    return NextResponse.json({ reply: SLOW_DOWN.day[lang] || SLOW_DOWN.day.hi });
   const system =
     prompt.system +
     CARD_RULE +

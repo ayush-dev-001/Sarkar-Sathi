@@ -11,6 +11,13 @@ import { ChecklistCard, CentresCard, DocCard } from "./Cards";
 import { loadProfile, saveProfile, type Profile } from "../profile";
 import "./saathi.css";
 
+// Session ended (logged out elsewhere or expired)? Send the user back to login.
+function needsLogin(res: Response) {
+  if (res.status !== 401) return false;
+  window.location.href = "/login?next=/saathi";
+  return true;
+}
+
 type Card = { type: "checklist" | "centres" | "doc"; data: any };
 type Msg = { role: "user" | "saathi"; text: string; via?: "voice" | "text"; error?: boolean; card?: Card; img?: string; retry?: string };
 
@@ -89,6 +96,17 @@ function SaathiInner() {
   useEffect(() => {
     const p = loadProfile();
     setProfile(p);
+    // The server is the source of truth for the profile (new device, or edited elsewhere).
+    fetch("/api/auth/me")
+      .then(async (r) => {
+        if (needsLogin(r) || !r.ok) return;
+        const d = await r.json();
+        if (!d.profile?.name) { window.location.href = "/login?next=/saathi"; return; }
+        const sp: Profile = { name: d.profile.name, phone: d.profile.phone || "", state: d.profile.state || "", lang: (d.profile.lang || "hi") as Profile["lang"] };
+        saveProfile(sp);
+        setProfile(sp);
+      })
+      .catch(() => null);
     if (window.location.hash === "#call") setCallFocus(true);
   }, []);
   useEffect(() => {
@@ -139,6 +157,7 @@ function SaathiInner() {
         return;
       }
       const res = await fetch("/api/agent/session");
+      if (needsLogin(res)) return;
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || `server ${res.status}`);
       const opts: any = data.conversationToken
@@ -195,6 +214,7 @@ function SaathiInner() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ messages: next.filter((m) => !m.card && !m.img).map((m) => ({ role: m.role, text: m.text })), profile: { ...profile, lang } }),
         });
+        if (needsLogin(res)) return;
         const data = await res.json().catch(() => ({}));
         if (res.ok && data?.reply) {
           const cards: Msg[] = (Array.isArray(data.cards) ? data.cards : []).map((cd: Card) => ({ role: "saathi", text: "", via: "text", card: cd }));
@@ -233,6 +253,7 @@ function SaathiInner() {
       setMsgs((m) => [...m, { role: "user", text: c.docBtn, img: dataUrl, via: "text" }]);
       setBusy(true);
       const res = await fetch("/api/doc-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: dataUrl }) });
+      if (needsLogin(res)) return;
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.verdict) setMsgs((m) => [...m, { role: "saathi", text: "", via: "text", card: { type: "doc", data: data.verdict } }]);
       else setMsgs((m) => [...m, { role: "saathi", text: `${c.docFail}. ${t.busyRetry}`, via: "text", error: true }]);
@@ -253,6 +274,7 @@ function SaathiInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: profile.phone, lang }),
       });
+      if (needsLogin(res)) return;
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) return setToast(t.callSoon);
       if (res.status === 403 && data?.code === "not_allowed") return setToast(t.callTrial);

@@ -169,24 +169,24 @@ export const LANDING: Record<Lang, LandingText> = {
 export const LOGIN: Record<Lang, Record<string, string>> = {
   hi: {
     hello: "नमस्ते!", helloSub: "मैं आपका", brand: "सरकारी साथी।",
-    privacy: "आपकी जानकारी सिर्फ़ इस ब्राउज़र में रहती है। हम कोई दस्तावेज़, आधार या बैंक की जानकारी नहीं माँगेंगे।",
+    privacy: "आपका नाम और राज्य सुरक्षित रूप से आपके खाते में रहते हैं, सिर्फ़ आप देख सकते हैं। हम कोई दस्तावेज़, आधार या बैंक की जानकारी नहीं माँगेंगे।",
     title: "शुरू करते हैं", sub: "बस तीन चीज़ें, फिर साथी आपसे बात करेगा।",
     name: "आपका नाम", namePh: "जैसे: रमेश कुमार", phone: "फ़ोन नंबर (कॉल के लिए, ज़रूरी नहीं)", state: "आपका राज्य",
-    phoneHint: "डेमो: अभी फ़ोन कॉल सिर्फ़ टीम के 3 रजिस्टर्ड नंबरों पर जाती है (ट्रायल अकाउंट)। वेबसाइट पर बोलकर या लिखकर बात सबके लिए चलती है।", go: "आगे बढ़ें", note: "डेमो लॉगिन: कोई OTP या पासवर्ड नहीं।", errName: "अपना नाम लिखिए", errPhone: "फ़ोन नंबर 10 अंकों का होना चाहिए",
+    phoneHint: "डेमो: अभी फ़ोन कॉल सिर्फ़ टीम के 3 रजिस्टर्ड नंबरों पर जाती है (ट्रायल अकाउंट)। वेबसाइट पर बोलकर या लिखकर बात सबके लिए चलती है।", go: "आगे बढ़ें", note: "यह जानकारी बाद में कभी भी बदल सकते हैं।", errName: "अपना नाम लिखिए", errPhone: "फ़ोन नंबर 10 अंकों का होना चाहिए",
   },
   en: {
     hello: "Namaste!", helloSub: "I am your", brand: "Sarkari Saathi.",
-    privacy: "Your details stay in this browser only. We never ask for documents, Aadhaar or bank details.",
+    privacy: "Your name and state are stored securely in your account and only you can see them. We never ask for documents, Aadhaar or bank details.",
     title: "Let's get started", sub: "Just three things, then Saathi will talk with you.",
     name: "Your name", namePh: "e.g. Ramesh Kumar", phone: "Phone number (for the call, optional)", state: "Your state",
-    phoneHint: "Demo: phone calls currently go only to our team's 3 registered numbers (telecom trial account). Voice and text chat on the website work for everyone.", go: "Continue", note: "Demo login: no OTP or password.", errName: "Please enter your name", errPhone: "Phone number must be 10 digits",
+    phoneHint: "Demo: phone calls currently go only to our team's 3 registered numbers (telecom trial account). Voice and text chat on the website work for everyone.", go: "Continue", note: "You can change these details any time.", errName: "Please enter your name", errPhone: "Phone number must be 10 digits",
   },
   te: {
     hello: "నమస్కారం!", helloSub: "నేను మీ", brand: "సర్కారీ సాథీ.",
-    privacy: "మీ వివరాలు ఈ బ్రౌజర్‌లో మాత్రమే ఉంటాయి. మేము పత్రాలు, ఆధార్ లేదా బ్యాంక్ వివరాలు ఎప్పుడూ అడగము.",
+    privacy: "మీ పేరు, రాష్ట్రం మీ ఖాతాలో సురక్షితంగా ఉంటాయి, మీరు మాత్రమే చూడగలరు. మేము పత్రాలు, ఆధార్ లేదా బ్యాంక్ వివరాలు ఎప్పుడూ అడగము.",
     title: "మొదలుపెడదాం", sub: "కేవలం మూడు విషయాలు, తర్వాత సాథీ మీతో మాట్లాడుతుంది.",
     name: "మీ పేరు", namePh: "ఉదా: రమేష్ కుమార్", phone: "ఫోన్ నంబర్ (కాల్ కోసం, ఐచ్ఛికం)", state: "మీ రాష్ట్రం",
-    phoneHint: "డెమో: ప్రస్తుతం ఫోన్ కాల్ మా టీమ్ 3 నమోదిత నంబర్లకు మాత్రమే వెళ్తుంది (ట్రయల్ ఖాతా). వెబ్‌సైట్‌లో మాట్లాడటం, రాయడం అందరికీ పనిచేస్తుంది.", go: "ముందుకు", note: "డెమో లాగిన్: OTP లేదా పాస్‌వర్డ్ లేదు.", errName: "మీ పేరు రాయండి", errPhone: "ఫోన్ నంబర్ 10 అంకెలు ఉండాలి",
+    phoneHint: "డెమో: ప్రస్తుతం ఫోన్ కాల్ మా టీమ్ 3 నమోదిత నంబర్లకు మాత్రమే వెళ్తుంది (ట్రయల్ ఖాతా). వెబ్‌సైట్‌లో మాట్లాడటం, రాయడం అందరికీ పనిచేస్తుంది.", go: "ముందుకు", note: "ఈ వివరాలను ఎప్పుడైనా మార్చవచ్చు.", errName: "మీ పేరు రాయండి", errPhone: "ఫోన్ నంబర్ 10 అంకెలు ఉండాలి",
   },
 };
 
@@ -269,5 +269,41 @@ export const CARDS: Record<Lang, CardText> = {
     alsoUseful: "వీటికి కూడా ఉపయోగపడుతుంది", docFail: "పత్రాన్ని తనిఖీ చేయలేకపోయాం",
     docs: { aadhaar: "ఆధార్ కార్డ్", voter_id: "ఓటర్ ఐడీ", pan: "పాన్ కార్డ్", birth_certificate: "జనన ధృవీకరణ పత్రం", class10_certificate: "10వ తరగతి సర్టిఫికెట్", school_leaving_certificate: "స్కూల్ లీవింగ్ సర్టిఫికెట్", driving_licence: "డ్రైవింగ్ లైసెన్స్", bank_passbook: "బ్యాంక్ పాస్‌బుక్", electricity_bill: "కరెంట్ బిల్లు", water_bill: "నీటి బిల్లు", gas_connection: "గ్యాస్ కనెక్షన్", rent_agreement: "అద్దె ఒప్పందం", ration_card: "రేషన్ కార్డ్", land_record: "భూమి రికార్డు", passport: "పాస్‌పోర్ట్", other: "ఇతర పత్రం", unclear: "గుర్తించలేకపోయాం" },
     notes: { aadhaar_dob: "ఆధార్‌ను పుట్టిన తేదీ రుజువుగా అంగీకరించరు. 10వ తరగతి లేదా జనన ధృవీకరణ పత్రం కూడా తీసుకెళ్లండి.", aadhaar_validation: "ఆధార్ చిరునామా రుజువుగా పనిచేస్తుంది (ధృవీకరణకు లోబడి).", voter_exact_dob: "పూర్తి పుట్టిన తేదీ ముద్రించి ఉంటేనే ఓటర్ ఐడీ పుట్టిన తేదీ రుజువు.", born_after_2023: "1 అక్టోబర్ 2023 లేదా తర్వాత పుట్టినవారికి జనన ధృవీకరణ పత్రం మాత్రమే.", non_ecr: "10వ తరగతి పాస్ Non-ECR రుజువు కూడా.", passbook_photo: "నడుస్తున్న ఖాతా ఫోటో పాస్‌బుక్ మాత్రమే, సాధారణ స్టేట్‌మెంట్ కాదు.", bill_advisory: "ప్రస్తుత నియమాల ప్రకారం ఇటీవలిది అయి ఉండాలి.", conditions_apply: "షరతులు వర్తిస్తాయి.", ration_family: "ఆయుష్మాన్‌లో మీ కుటుంబ రికార్డు కనుగొనడానికి సహాయపడుతుంది.", land_own_name: "పీఎం-కిసాన్ కోసం భూమి మీ పేరు మీదే ఉండాలి.", old_passport: "రీ-ఇష్యూకు పాత పాస్‌పోర్ట్ కావాలి; భర్త/భార్య లేదా తల్లిదండ్రుల పాస్‌పోర్ట్ షరతులతో చిరునామాకు పనిచేస్తుంది.", other_doc: "ఇది జాబితాలో లేదు. ఆధార్, 10వ తరగతి సర్టిఫికెట్ లేదా ఓటర్ ఐడీ ప్రయత్నించండి.", retake: "ఫోటో స్పష్టంగా లేదు. మంచి వెలుతురులో పూర్తి పత్రం కనిపించేలా మళ్లీ తీయండి.", blurry: "ఫోటో మసకగా ఉంది; అసలు పత్రం స్పష్టంగా ఉండాలి." },
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* Email OTP login                                                     */
+/* ------------------------------------------------------------------ */
+export const AUTH: Record<Lang, Record<string, string>> = {
+  hi: {
+    emailTitle: "लॉगिन करें", emailSub: "अपना ईमेल डालिए। हम 6 अंकों का कोड भेजेंगे, कोई पासवर्ड नहीं।",
+    email: "ईमेल", emailPh: "आपका@ईमेल.com", send: "कोड भेजें",
+    codeTitle: "कोड डालिए", codeSub: "{e} पर भेजा गया 6 अंकों का कोड लिखिए। स्पैम फ़ोल्डर भी देखिए।", code: "कोड",
+    verify: "पुष्टि करें", resendIn: "{s} सेकंड में दोबारा भेज सकते हैं", resend: "कोड दोबारा भेजें", changeEmail: "ईमेल बदलें",
+    profileTitle: "आपकी जानकारी", logout: "लॉगआउट", signedIn: "लॉगिन: {e}", wait: "रुकिए…",
+    errEmail: "सही ईमेल पता लिखिए", errCode: "6 अंकों का कोड लिखिए", errWrong: "कोड गलत है या उसका समय खत्म हो गया।",
+    errTooMany: "बहुत बार कोशिश हो गई। कुछ मिनट बाद फिर कोशिश कीजिए।", errSend: "ईमेल नहीं भेज पाए। थोड़ी देर बाद कोशिश कीजिए।",
+    errConfig: "लॉगिन अभी सेट नहीं है।", errNet: "इंटरनेट की समस्या। फिर से कोशिश कीजिए।", errSave: "जानकारी सेव नहीं हो पाई।",
+  },
+  en: {
+    emailTitle: "Log in", emailSub: "Enter your email. We'll send a 6-digit code, no password needed.",
+    email: "Email", emailPh: "you@example.com", send: "Send code",
+    codeTitle: "Enter the code", codeSub: "Type the 6-digit code sent to {e}. Check your spam folder too.", code: "Code",
+    verify: "Verify", resendIn: "You can resend in {s}s", resend: "Resend code", changeEmail: "Change email",
+    profileTitle: "Your details", logout: "Log out", signedIn: "Signed in as {e}", wait: "Please wait…",
+    errEmail: "Enter a valid email address", errCode: "Enter the 6-digit code", errWrong: "The code is wrong or has expired.",
+    errTooMany: "Too many attempts. Please try again in a few minutes.", errSend: "Couldn't send the email. Please try again shortly.",
+    errConfig: "Login is not set up yet.", errNet: "Network problem. Please try again.", errSave: "Couldn't save your details.",
+  },
+  te: {
+    emailTitle: "లాగిన్ అవ్వండి", emailSub: "మీ ఈమెయిల్ ఇవ్వండి. 6 అంకెల కోడ్ పంపుతాము, పాస్‌వర్డ్ అవసరం లేదు.",
+    email: "ఈమెయిల్", emailPh: "you@example.com", send: "కోడ్ పంపండి",
+    codeTitle: "కోడ్ ఇవ్వండి", codeSub: "{e} కి పంపిన 6 అంకెల కోడ్ రాయండి. స్పామ్ ఫోల్డర్ కూడా చూడండి.", code: "కోడ్",
+    verify: "నిర్ధారించండి", resendIn: "{s} సెకన్లలో మళ్ళీ పంపవచ్చు", resend: "కోడ్ మళ్ళీ పంపండి", changeEmail: "ఈమెయిల్ మార్చండి",
+    profileTitle: "మీ వివరాలు", logout: "లాగౌట్", signedIn: "లాగిన్: {e}", wait: "దయచేసి ఆగండి…",
+    errEmail: "సరైన ఈమెయిల్ చిరునామా రాయండి", errCode: "6 అంకెల కోడ్ రాయండి", errWrong: "కోడ్ తప్పు లేదా గడువు ముగిసింది.",
+    errTooMany: "చాలా ప్రయత్నాలు జరిగాయి. కొన్ని నిమిషాల తర్వాత ప్రయత్నించండి.", errSend: "ఈమెయిల్ పంపలేకపోయాము. కాసేపట్లో ప్రయత్నించండి.",
+    errConfig: "లాగిన్ ఇంకా సెట్ కాలేదు.", errNet: "నెట్‌వర్క్ సమస్య. మళ్ళీ ప్రయత్నించండి.", errSave: "వివరాలు సేవ్ కాలేదు.",
   },
 };
