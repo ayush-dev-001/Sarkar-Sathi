@@ -17,7 +17,6 @@ export async function POST(req: Request) {
   }
   const caller = callerFrom(req);
   if (!caller) return NextResponse.json({ error: "login_required" }, { status: 401 });
-  if (!(await userLimit(caller, "call", 86400, 3))) return NextResponse.json({ error: "Aaj ki call limit poori ho gayi." }, { status: 429 });
   // The number to dial comes from the signed-in user's saved profile, never from the request body.
   const pr = await sbRest(`profiles?select=phone&id=eq.${encodeURIComponent(caller.uid)}`, caller.at);
   const saved = pr.ok ? (await pr.json().catch(() => []))[0] : null;
@@ -28,6 +27,11 @@ export async function POST(req: Request) {
   const allowed = String(process.env.ALLOWED_CALL_NUMBERS || "").split(",").map((x) => x.replace(/\D/g, "").slice(-10)).filter(Boolean);
   if (allowed.length && !allowed.includes(digits)) {
     return NextResponse.json({ error: "trial_number_not_allowed", code: "not_allowed" }, { status: 403 });
+  }
+
+  // Count only real attempts (valid, allowed number) against the per-user daily cap.
+  if (!(await userLimit(caller, "call", 86400, Number(process.env.CALLS_PER_USER_PER_DAY || 10)))) {
+    return NextResponse.json({ error: "Aaj ki call limit poori ho gayi." }, { status: 429 });
   }
 
   const now = Date.now();

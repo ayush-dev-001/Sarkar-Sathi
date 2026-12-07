@@ -2,10 +2,38 @@
 // refreshed if it has expired, and the verified user id is handed to the route in a header the browser can't forge.
 import { NextResponse, type NextRequest } from "next/server";
 import { AT_COOKIE, AT_HEADER, RT_COOKIE, UID_HEADER, authConfigured, cookieOpts, refreshSession, verifyAccessToken, type Session } from "@/lib/auth";
+import { BYPASS_COOKIE, bypassToken, maintenanceOn } from "@/lib/maintenance";
+
+// Paths that need a signed-in user.
+const PROTECTED = [/^\/saathi(\/|$)/, /^\/api\/chat$/, /^\/api\/doc-check$/, /^\/api\/agent\//, /^\/api\/call\//, /^\/api\/profile$/, /^\/api\/auth\/me$/];
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const isApi = path.startsWith("/api/");
+
+  // 1) Maintenance mode: everything (pages + APIs) is closed, except for the owner's preview cookie.
+  if (await maintenanceOn()) {
+    const token = bypassToken();
+    const preview = req.nextUrl.searchParams.get("preview");
+    if (token && preview === token) {
+      const url = req.nextUrl.clone();
+      url.searchParams.delete("preview");
+      const r = NextResponse.redirect(url);
+      r.cookies.set(BYPASS_COOKIE, token, cookieOpts(60 * 60 * 12));
+      return r;
+    }
+    if (!token || req.cookies.get(BYPASS_COOKIE)?.value !== token) {
+      if (isApi) return NextResponse.json({ error: "maintenance" }, { status: 503, headers: { "Retry-After": "3600" } });
+      const url = req.nextUrl.clone();
+      url.pathname = "/maintenance";
+      url.search = "";
+      return NextResponse.rewrite(url, { status: 503, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } });
+    }
+  }
+
+  // 2) Public paths go straight through.
+  if (!PROTECTED.some((re) => re.test(path))) return NextResponse.next();
+
   const deny = (status: number, error: string) => {
     if (isApi) {
       const r = NextResponse.json({ error }, { status });
@@ -51,5 +79,7 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/saathi/:path*", "/api/chat", "/api/doc-check", "/api/agent/:path*", "/api/call/:path*", "/api/profile", "/api/auth/me"],
+  // Everything except Next internals, static files, the maintenance page itself, the health check and
+  // the ElevenLabs tool webhooks (those have their own shared-secret check).
+  matcher: ["/((?!_next/|favicon\\.ico|maintenance|api/health|api/tools/|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|mp4|webm|mp3|wav|woff2?|ttf|css|js|map|txt|xml|json)$).*)"],
 };
