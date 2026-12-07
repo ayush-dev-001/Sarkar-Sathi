@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import RoadGame from "./RoadGame";
+import LottieScene from "./LottieScene";
+import CatPeek from "./CatPeek";
 
 export type Lang = "en" | "hi" | "te";
 
@@ -48,44 +50,39 @@ export default function MaintenanceView() {
 
   return (
     <main className="mt" lang={lang}>
-      <section className={`mt-card${play ? " gaming" : ""}`}>
-        <header className="mt-head">
-          <span className="mt-brand"><span className="mt-logo" aria-hidden>S</span>Sarkari Saathi</span>
-          <div className="mt-langs" role="radiogroup" aria-label="Language">
-            {LANGS.map((l) => (
-              <button key={l.id} role="radio" aria-checked={lang === l.id} className={lang === l.id ? "on" : ""} onClick={() => pick(l.id)}>
-                {l.label}
-              </button>
-            ))}
-          </div>
-        </header>
+      <header className="mt-nav">
+        <span className="mt-brand"><span className="mt-logo" aria-hidden>S</span>Sarkari Saathi</span>
+        <div className="mt-langs" role="radiogroup" aria-label="Language">
+          {LANGS.map((l) => (
+            <button key={l.id} role="radio" aria-checked={lang === l.id} className={lang === l.id ? "on" : ""} onClick={() => pick(l.id)}>
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </header>
 
+      <section className={`mt-main${play ? " gaming" : ""}`}>
         {play ? (
           <div className="mt-gamearea">
             <RoadGame lang={lang} />
             <button className="mt-back" onClick={() => setPlay(false)}>← {t.back}</button>
           </div>
         ) : (
-          <>
-            <div className="mt-scene">
-              <video src="/road-repair.webm" autoPlay muted loop playsInline aria-hidden />
-              <div className="mt-road" aria-hidden />
-            </div>
-
-            <div className="mt-body">
-              <span className="mt-pill"><span className="mt-dot" />{t.pill}</span>
-              <h1 className="mt-title">{t.title}</h1>
-              <p className="mt-text">{t.body}</p>
-              <div className="mt-progress" aria-hidden><span /></div>
-              <button className="mt-play" onClick={() => setPlay(true)}>
-                <span aria-hidden>▶</span> {t.play}
-              </button>
-            </div>
-          </>
+          <div className="mt-hero">
+            <div className="mt-scene"><LottieScene /></div>
+            <span className="mt-pill"><span className="mt-dot" />{t.pill}</span>
+            <h1 className="mt-title">{t.title}</h1>
+            <p className="mt-text">{t.body}</p>
+            <div className="mt-progress" aria-hidden><span /></div>
+            <button className="mt-play" onClick={() => setPlay(true)}>
+              <span aria-hidden>▶</span> {t.play}
+            </button>
+          </div>
         )}
-
-        <footer className="mt-foot">Team Pro Builders</footer>
       </section>
+
+      <footer className="mt-foot">Team Pro Builders</footer>
+      <CatPeek lang={lang} />
     </main>
   );
 }
