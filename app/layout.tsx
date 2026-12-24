@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Devanagari, Noto_Sans_Telugu, Fraunces } from "next/font/google";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/noto-sans-devanagari/index.css";
+import "@fontsource-variable/noto-sans-telugu/index.css";
+import "@fontsource-variable/fraunces/index.css";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600"], variable: "--font-deva", display: "swap" });
-const telu = Noto_Sans_Telugu({ subsets: ["telugu"], weight: ["400", "500", "600"], variable: "--font-telu", display: "swap" });
-const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
   other: { google: "notranslate" }, // stop Chrome/Edge auto-translate: it rewrites the text and breaks the animations
@@ -18,7 +16,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi" className={`${inter.variable} ${deva.variable} ${telu.variable} ${serif.variable} notranslate`} translate="no" suppressHydrationWarning>
+    <html lang="hi" className="notranslate" translate="no" suppressHydrationWarning>
       <body suppressHydrationWarning>
         {children}
         <Analytics />

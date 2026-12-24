@@ -8,3 +8,11 @@ body { background: #f3eee6; }
   padding: 7px 10px; border-radius: 8px; color: var(--ls-fg, #5b5a62); white-space: nowrap;
 }
 .lang-switch button.on { background: var(--ls-on-bg, #fff); color: var(--ls-on-fg, #1f2430); box-shadow: 0 1px 3px rgba(31, 36, 48, 0.14); }
+
+/* Font files ship with the app so builds don't depend on Google Fonts. */
+:root {
+  --font-inter: "Inter Variable";
+  --font-deva: "Noto Sans Devanagari Variable";
+  --font-telu: "Noto Sans Telugu Variable";
+  --font-serif: "Fraunces Variable";
+}
